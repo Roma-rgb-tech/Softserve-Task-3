@@ -95,6 +95,7 @@ jobs:
           image-ref: ${{ steps.image.outputs.ref }}
           scanners: vuln
           severity: CRITICAL,HIGH
+          limit-severities-for-sarif: true
           ignore-unfixed: true
           format: sarif
           output: trivy-${{ matrix.image }}.sarif
