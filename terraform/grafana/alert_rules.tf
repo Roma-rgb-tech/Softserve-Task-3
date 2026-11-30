@@ -75,7 +75,6 @@ locals {
     grafana      = "grafana-server.service"
     docker       = "docker.service"
     open-webui   = "open-webui.service"
-    keycloak     = "keycloak.service"
   }
 
   service_rules = {
@@ -89,7 +88,7 @@ locals {
     }
   }
 
-  instance_roles = ["bastion", "keycloak", "open-webui", "ollama"]
+  instance_roles = ["bastion", "open-webui", "ollama"]
 
   instance_rules = {
     for role in local.instance_roles : "llm-test-ec2-instance-down-${role}" => {
