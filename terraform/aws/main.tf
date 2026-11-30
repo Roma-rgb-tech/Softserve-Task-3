@@ -28,7 +28,6 @@ module "efs" {
 
   access_points = {
     prometheus = { path = "/prometheus", uid = 65534, gid = 65534 }
-    grafana    = { path = "/grafana", uid = 472, gid = 0 }
   }
 }
 
