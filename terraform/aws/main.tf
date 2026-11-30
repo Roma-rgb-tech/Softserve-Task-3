@@ -11,6 +11,14 @@ module "network" {
   db_client_cidrs      = concat(var.private_subnet_cidrs, [var.public_subnet_cidrs[0]])
 }
 
+module "ecs" {
+  source = "./modules/ecs"
+
+  environment = var.environment
+  vpc_id      = module.network.vpc_id
+  services    = ["ollama", "open-webui", "prometheus", "grafana", "keycloak"]
+}
+
 resource "aws_key_pair" "main" {
   key_name   = "${var.environment}-key"
   public_key = var.ssh_public_key
