@@ -4,7 +4,7 @@ set -eu
 ollama serve &
 server=$!
 
-trap 'kill -TERM "$server" 2>/dev/null' TERM INT
+trap 'kill -TERM "$server" 2>/dev/null; wait "$server"' TERM INT
 
 until curl -fs http://127.0.0.1:11434 > /dev/null; do
   sleep 1
