@@ -21,3 +21,9 @@ variable "access_points" {
     gid  = number
   }))
 }
+
+variable "creation_token" {
+  description = "Creation token of the file system managed in bootstrap"
+  type        = string
+  default     = "llm-monitoring"
+}
