@@ -19,6 +19,19 @@ module "ecs" {
   services    = ["ollama", "open-webui", "prometheus", "grafana", "keycloak"]
 }
 
+module "efs" {
+  source = "./modules/efs"
+
+  environment = var.environment
+  vpc_id      = module.network.vpc_id
+  subnet_ids  = module.network.private_subnet_ids
+
+  access_points = {
+    prometheus = { path = "/prometheus", uid = 65534, gid = 65534 }
+    grafana    = { path = "/grafana", uid = 472, gid = 0 }
+  }
+}
+
 resource "aws_key_pair" "main" {
   key_name   = "${var.environment}-key"
   public_key = var.ssh_public_key
