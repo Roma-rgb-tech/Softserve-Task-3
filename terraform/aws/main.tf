@@ -143,48 +143,6 @@ module "monitoring" {
   }
 }
 
-module "keycloak" {
-  source = "./modules/ec2"
-
-  name               = "keycloak"
-  environment        = var.environment
-  instance_type      = var.keycloak_instance_type
-  subnet_id          = module.network.private_subnet_ids[0]
-  security_group_ids = [aws_security_group.keycloak.id]
-  key_name           = aws_key_pair.main.key_name
-  user_data = templatefile("${path.module}/templates/keycloak.sh.tftpl", {
-    region                   = var.aws_region
-    monitoring_ip            = module.monitoring.private_ip
-    db_host                  = module.database.address
-    db_name                  = module.database.db_name
-    db_master_username       = module.database.username
-    db_master_secret_arn     = module.database.master_user_secret_arn
-    db_password_parameter    = aws_ssm_parameter.keycloak_db_password.name
-    admin_password_parameter = aws_ssm_parameter.keycloak_admin_password.name
-    hostname                 = "auth.${var.domain_name}"
-  })
-
-  policies = {
-    secrets-read = [
-      {
-        Sid    = "ReadKeycloakParameters"
-        Effect = "Allow"
-        Action = "ssm:GetParameter"
-        Resource = [
-          aws_ssm_parameter.keycloak_admin_password.arn,
-          aws_ssm_parameter.keycloak_db_password.arn
-        ]
-      },
-      {
-        Sid      = "ReadDatabaseMasterSecret"
-        Effect   = "Allow"
-        Action   = "secretsmanager:GetSecretValue"
-        Resource = module.database.master_user_secret_arn
-      }
-    ]
-  }
-}
-
 module "open_webui" {
   source = "./modules/ec2"
 
@@ -205,7 +163,7 @@ module "open_webui" {
     secret_key_parameter         = aws_ssm_parameter.open_webui_secret_key.name
     ollama_host                  = module.llm.alb_dns_name
     open_webui_url               = module.web_alb.urls["open-webui"]
-    openid_provider_url          = "http://${module.keycloak.private_ip}:8080/realms/${var.keycloak_realm}/.well-known/openid-configuration"
+    openid_provider_url          = "http://keycloak.${module.ecs.namespace_name}:8080/realms/${var.keycloak_realm}/.well-known/openid-configuration"
     oidc_client_secret_parameter = aws_ssm_parameter.open_webui_oidc_client_secret.name
   })
 
@@ -282,12 +240,12 @@ module "web_alb" {
       priority          = 30
       health_check_path = "/health/ready"
       health_check_port = "9000"
+      target_type       = "ip"
     }
   }
 
   targets = {
     grafana    = module.monitoring.id
     open-webui = module.open_webui.id
-    keycloak   = module.keycloak.id
   }
 }
