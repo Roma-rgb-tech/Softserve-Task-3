@@ -52,11 +52,6 @@ resource "aws_ssm_parameter" "open_webui_secret_key" {
   }
 }
 
-resource "random_password" "keycloak_db" {
-  length  = 32
-  special = false
-}
-
 #tfsec:ignore:aws-ssm-secret-use-customer-key
 resource "aws_ssm_parameter" "keycloak_admin_password" {
   name  = "/${lower(var.environment)}/keycloak/admin-password"
@@ -68,15 +63,8 @@ resource "aws_ssm_parameter" "keycloak_admin_password" {
   }
 }
 
-#tfsec:ignore:aws-ssm-secret-use-customer-key
-resource "aws_ssm_parameter" "keycloak_db_password" {
-  name  = "/${lower(var.environment)}/keycloak/db-password"
-  type  = "SecureString"
-  value = random_password.keycloak_db.result
-
-  tags = {
-    Name = "${var.environment}-keycloak-db-password"
-  }
+data "aws_secretsmanager_secret" "keycloak_db" {
+  name = "llm/keycloak/db"
 }
 
 resource "random_password" "grafana_oidc_client_secret" {
