@@ -41,10 +41,11 @@ variable "services" {
     priority          = number
     health_check_path = string
     health_check_port = optional(string, "traffic-port")
+    target_type       = optional(string, "instance")
   }))
 }
 
 variable "targets" {
-  description = "Instance ID behind each service, keyed by service name"
+  description = "Instance ID behind each instance target group, keyed by service name"
   type        = map(string)
 }

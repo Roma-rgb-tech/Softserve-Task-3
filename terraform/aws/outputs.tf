@@ -59,5 +59,5 @@ output "open_webui_oidc_client_secret_parameter" {
 }
 
 output "keycloak_private_url" {
-  value = "http://${module.keycloak.private_ip}:8080"
+  value = "http://keycloak.${module.ecs.namespace_name}:8080"
 }

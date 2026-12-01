@@ -292,11 +292,19 @@ resource "aws_security_group" "keycloak" {
   }
 
   ingress {
-    description     = "SSH from bastion only"
-    from_port       = 22
-    to_port         = 22
-    protocol        = "tcp"
-    security_groups = [aws_security_group.bastion.id]
+    description = "Infinispan cluster traffic between Keycloak tasks"
+    from_port   = 7800
+    to_port     = 7800
+    protocol    = "tcp"
+    self        = true
+  }
+
+  ingress {
+    description = "Infinispan failure detection between Keycloak tasks"
+    from_port   = 57800
+    to_port     = 57800
+    protocol    = "tcp"
+    self        = true
   }
 
   egress {

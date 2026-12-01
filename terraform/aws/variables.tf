@@ -124,12 +124,6 @@ variable "route53_delegation_set_id" {
   type        = string
 }
 
-variable "keycloak_instance_type" {
-  description = "EC2 instance type for Keycloak"
-  type        = string
-  default     = "t3.small"
-}
-
 variable "vpn_cidrs" {
   description = "Public egress CIDRs of the corporate VPN allowed to reach the web ALB"
   type        = list(string)
@@ -169,4 +163,10 @@ variable "open_webui_secret_key" {
   description = "Open WebUI JWT signing key, kept stable so user sessions survive a rebuild"
   type        = string
   sensitive   = true
+}
+
+variable "image_tag" {
+  description = "Container image tag deployed to ECS services"
+  type        = string
+  default     = "v0.1.0"
 }

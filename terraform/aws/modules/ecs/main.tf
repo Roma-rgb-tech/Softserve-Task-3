@@ -98,3 +98,24 @@ resource "aws_iam_role" "task" {
   name               = "${var.environment}-${each.key}-ecs-task"
   assume_role_policy = data.aws_iam_policy_document.assume.json
 }
+
+#tfsec:ignore:aws-iam-no-policy-wildcards
+data "aws_iam_policy_document" "exec" {
+  statement {
+    sid = "EcsExecSessions"
+    actions = [
+      "ssmmessages:CreateControlChannel",
+      "ssmmessages:CreateDataChannel",
+      "ssmmessages:OpenControlChannel",
+      "ssmmessages:OpenDataChannel",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "exec" {
+  for_each = toset(var.exec_services)
+  name     = "ecs-exec-sessions"
+  role     = aws_iam_role.task[each.key].id
+  policy   = data.aws_iam_policy_document.exec.json
+}
