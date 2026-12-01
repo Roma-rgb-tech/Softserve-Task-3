@@ -2,7 +2,7 @@ resource "grafana_data_source" "prometheus" {
   type       = "prometheus"
   name       = "Prometheus"
   uid        = "prometheus"
-  url        = "http://localhost:9090"
+  url        = data.terraform_remote_state.infra.outputs.prometheus_private_url
   is_default = true
 
   json_data_encoded = jsonencode({

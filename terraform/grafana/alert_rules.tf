@@ -70,7 +70,6 @@ locals {
     alloy        = "alloy.service"
     ollama       = "ollama.service"
     ssh          = "ssh.socket"
-    prometheus   = "prometheus.service"
     alertmanager = "prometheus-alertmanager.service"
     grafana      = "grafana-server.service"
     docker       = "docker.service"
