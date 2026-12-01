@@ -7,7 +7,7 @@ output "monitoring_public_ip" {
 }
 
 output "grafana_url" {
-  value = "http://${module.monitoring.public_ip}:3000"
+  value = module.web_alb.urls["grafana"]
 }
 
 output "grafana_admin_password_parameter" {

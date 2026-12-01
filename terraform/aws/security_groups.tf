@@ -219,11 +219,11 @@ resource "aws_security_group" "web_alb" {
   }
 
   egress {
-    description = "Grafana on monitoring host"
+    description = "Grafana tasks in private subnets"
     from_port   = 3000
     to_port     = 3000
     protocol    = "tcp"
-    cidr_blocks = var.public_subnet_cidrs
+    cidr_blocks = var.private_subnet_cidrs
   }
 
   egress {
@@ -307,6 +307,14 @@ resource "aws_security_group" "keycloak" {
     self        = true
   }
 
+  ingress {
+    description     = "Keycloak backchannel from Grafana tasks"
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = "tcp"
+    security_groups = [aws_security_group.grafana.id]
+  }
+
   egress {
     description = "Outbound for RDS, AWS APIs, Identity providers and Prometheus"
     from_port   = 0
@@ -331,7 +339,7 @@ resource "aws_security_group" "prometheus" {
     from_port       = 9090
     to_port         = 9090
     protocol        = "tcp"
-    security_groups = [aws_security_group.app.id, aws_security_group.bastion.id, aws_security_group.open_webui.id, aws_security_group.monitoring.id]
+    security_groups = [aws_security_group.app.id, aws_security_group.bastion.id, aws_security_group.open_webui.id, aws_security_group.monitoring.id, aws_security_group.grafana.id]
   }
 
   egress {
@@ -345,5 +353,24 @@ resource "aws_security_group" "prometheus" {
 
   tags = {
     Name = "${var.environment}-prometheus-sg"
+  }
+}
+
+resource "aws_security_group" "grafana" {
+  name        = "${var.environment}-grafana-sg"
+  description = "Grafana tasks on Fargate"
+  vpc_id      = module.network.vpc_id
+
+  egress {
+    description = "Outbound for Prometheus, Keycloak, AWS APIs and Slack"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    #tfsec:ignore:aws-ec2-no-public-egress-sgr
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "${var.environment}-grafana-sg"
   }
 }

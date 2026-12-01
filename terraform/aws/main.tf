@@ -17,7 +17,7 @@ module "ecs" {
   environment   = var.environment
   vpc_id        = module.network.vpc_id
   services      = ["ollama", "open-webui", "prometheus", "grafana", "keycloak"]
-  exec_services = ["keycloak", "prometheus"]
+  exec_services = ["keycloak", "prometheus", "grafana"]
 }
 
 module "efs" {
@@ -29,6 +29,7 @@ module "efs" {
 
   access_points = {
     prometheus = { path = "/prometheus", uid = 65534, gid = 65534 }
+    grafana    = { path = "/grafana", uid = 472, gid = 0 }
   }
 }
 
@@ -233,6 +234,7 @@ module "web_alb" {
       port              = 3000
       priority          = 10
       health_check_path = "/api/health"
+      target_type       = "ip"
     }
     open-webui = {
       subdomain         = "chat"
@@ -251,7 +253,6 @@ module "web_alb" {
   }
 
   targets = {
-    grafana    = module.monitoring.id
     open-webui = module.open_webui.id
   }
 }
