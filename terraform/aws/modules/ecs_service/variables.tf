@@ -74,3 +74,9 @@ variable "health_check_grace_period_seconds" {
   type        = number
   default     = 120
 }
+
+variable "enable_execute_command" {
+  description = "Allow interactive shell sessions into the tasks with ECS Exec"
+  type        = bool
+  default     = false
+}
