@@ -34,6 +34,7 @@ resource "aws_ecs_service" "this" {
   task_definition                   = aws_ecs_task_definition.this.arn
   desired_count                     = var.desired_count
   health_check_grace_period_seconds = var.load_balancer == null ? null : var.health_check_grace_period_seconds
+  enable_execute_command            = var.enable_execute_command
 
   capacity_provider_strategy {
     capacity_provider = "FARGATE"
