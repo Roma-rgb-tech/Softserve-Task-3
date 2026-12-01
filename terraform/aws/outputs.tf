@@ -30,10 +30,6 @@ output "route53_name_servers" {
   value = aws_route53_zone.main.name_servers
 }
 
-output "grafana_domain_url" {
-  value = module.web_alb.urls["grafana"]
-}
-
 output "open_webui_domain_url" {
   value = module.web_alb.urls["open-webui"]
 }
@@ -64,4 +60,8 @@ output "keycloak_private_url" {
 
 output "prometheus_private_url" {
   value = "http://prometheus.${module.ecs.namespace_name}:9090"
+}
+
+output "slack_webhook_parameter" {
+  value = aws_ssm_parameter.slack_webhook_url.name
 }

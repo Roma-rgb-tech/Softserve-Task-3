@@ -67,13 +67,11 @@ locals {
   }
 
   services = {
-    alloy        = "alloy.service"
-    ollama       = "ollama.service"
-    ssh          = "ssh.socket"
-    alertmanager = "prometheus-alertmanager.service"
-    grafana      = "grafana-server.service"
-    docker       = "docker.service"
-    open-webui   = "open-webui.service"
+    alloy      = "alloy.service"
+    ollama     = "ollama.service"
+    ssh        = "ssh.socket"
+    docker     = "docker.service"
+    open-webui = "open-webui.service"
   }
 
   service_rules = {

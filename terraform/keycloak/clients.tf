@@ -1,5 +1,5 @@
 locals {
-  grafana_url    = data.terraform_remote_state.infra.outputs.grafana_domain_url
+  grafana_url    = data.terraform_remote_state.infra.outputs.grafana_url
   open_webui_url = data.terraform_remote_state.infra.outputs.open_webui_domain_url
 }
 
