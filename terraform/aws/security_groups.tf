@@ -20,7 +20,7 @@ resource "aws_security_group" "bastion" {
   }
 
   egress {
-    description = "Prometheus remote write to monitoring host"
+    description = "Prometheus remote write to Prometheus on ECS"
     from_port   = 9090
     to_port     = 9090
     protocol    = "tcp"
@@ -105,14 +105,6 @@ resource "aws_security_group" "monitoring" {
   name        = "${var.environment}-monitoring-sg"
   description = "Monitoring host with Grafana, Prometheus and Alertmanager"
   vpc_id      = module.network.vpc_id
-
-  ingress {
-    description     = "Grafana from public ALB"
-    from_port       = 3000
-    to_port         = 3000
-    protocol        = "tcp"
-    security_groups = [aws_security_group.web_alb.id]
-  }
 
   ingress {
     description     = "SSH from bastion only"
@@ -269,12 +261,21 @@ resource "aws_security_group" "keycloak" {
   }
 
   ingress {
-    description = "Keycloak backchannel from Grafana and Open WebUI hosts"
+    description = "Keycloak backchannel from Open WebUI host"
     from_port   = 8080
     to_port     = 8080
     protocol    = "tcp"
     cidr_blocks = var.public_subnet_cidrs
   }
+
+  ingress {
+    description     = "Keycloak backchannel from Grafana tasks"
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = "tcp"
+    security_groups = [aws_security_group.grafana.id]
+  }
+
   ingress {
     description     = "Keycloak health checks from public ALB"
     from_port       = 9000
@@ -307,14 +308,6 @@ resource "aws_security_group" "keycloak" {
     self        = true
   }
 
-  ingress {
-    description     = "Keycloak backchannel from Grafana tasks"
-    from_port       = 8080
-    to_port         = 8080
-    protocol        = "tcp"
-    security_groups = [aws_security_group.grafana.id]
-  }
-
   egress {
     description = "Outbound for RDS, AWS APIs, Identity providers and Prometheus"
     from_port   = 0
@@ -335,11 +328,17 @@ resource "aws_security_group" "prometheus" {
   vpc_id      = module.network.vpc_id
 
   ingress {
-    description     = "Remote write from Alloy agents and queries from Grafana"
-    from_port       = 9090
-    to_port         = 9090
-    protocol        = "tcp"
-    security_groups = [aws_security_group.app.id, aws_security_group.bastion.id, aws_security_group.open_webui.id, aws_security_group.monitoring.id, aws_security_group.grafana.id]
+    description = "Remote write from Alloy agents and queries from Grafana"
+    from_port   = 9090
+    to_port     = 9090
+    protocol    = "tcp"
+    security_groups = [
+      aws_security_group.app.id,
+      aws_security_group.bastion.id,
+      aws_security_group.open_webui.id,
+      aws_security_group.monitoring.id,
+      aws_security_group.grafana.id,
+    ]
   }
 
   egress {

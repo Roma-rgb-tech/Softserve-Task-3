@@ -8,24 +8,11 @@ DNS=169.254.169.253
 Domains=~${dns_namespace}
 EOF
 systemctl restart systemd-resolved
+
 sed -i 's#http://localhost:9090/api/v1/write#http://${prometheus_host}:9090/api/v1/write#' /etc/alloy/config.alloy
-systemctl disable --now prometheus
+sed -i 's/(prometheus|prometheus-alertmanager|grafana-server|alloy)/(alloy)/' /etc/alloy/config.alloy
+systemctl disable --now prometheus prometheus-alertmanager grafana-server
 systemctl restart alloy
-
-password=$(aws ssm get-parameter --region "${region}" --name "${grafana_password_parameter}" --with-decryption --query Parameter.Value --output text)
-echo "GF_SECURITY_ADMIN_PASSWORD=$password" >> /etc/default/grafana-server
-echo "GF_SERVER_ROOT_URL=${grafana_root_url}" >> /etc/default/grafana-server
-chmod 0600 /etc/default/grafana-server
-systemctl enable --now grafana-server
-
-(umask 077 && aws ssm get-parameter --region "${region}" --name "${slack_webhook_parameter}" --with-decryption --query Parameter.Value --output text > /etc/prometheus/slack_webhook_url)
-chown prometheus:prometheus /etc/prometheus/slack_webhook_url
-
-cat > /etc/prometheus/alertmanager.yml <<'EOF'
-${alertmanager_config}
-EOF
-amtool check-config /etc/prometheus/alertmanager.yml
-systemctl restart prometheus-alertmanager
 
 cat > /usr/local/bin/llm-scaling-metrics <<'EOF'
 #!/bin/bash

@@ -74,17 +74,10 @@ module "monitoring" {
   security_group_ids = [aws_security_group.monitoring.id]
   key_name           = aws_key_pair.main.key_name
   user_data = templatefile("${path.module}/templates/monitoring.sh.tftpl", {
-    region                     = var.aws_region
-    environment                = var.environment
-    prometheus_host            = "prometheus.${module.ecs.namespace_name}"
-    dns_namespace              = module.ecs.namespace_name
-    grafana_password_parameter = aws_ssm_parameter.grafana_admin_password.name
-    grafana_root_url           = module.web_alb.urls["grafana"]
-    slack_webhook_parameter    = aws_ssm_parameter.slack_webhook_url.name
-    alertmanager_config = templatefile("${path.module}/templates/alertmanager.yml.tftpl", {
-      topic_arn = aws_sns_topic.alerts.arn
-      region    = var.aws_region
-    })
+    region          = var.aws_region
+    environment     = var.environment
+    prometheus_host = "prometheus.${module.ecs.namespace_name}"
+    dns_namespace   = module.ecs.namespace_name
   })
 
   policies = {
@@ -119,30 +112,6 @@ module "monitoring" {
             "cloudwatch:namespace" = "LLM"
           }
         }
-      }
-    ]
-    grafana-secret-read = [
-      {
-        Sid      = "ReadGrafanaAdminPassword"
-        Effect   = "Allow"
-        Action   = "ssm:GetParameter"
-        Resource = aws_ssm_parameter.grafana_admin_password.arn
-      }
-    ]
-    sns-publish = [
-      {
-        Sid      = "PublishAlerts"
-        Effect   = "Allow"
-        Action   = "sns:Publish"
-        Resource = aws_sns_topic.alerts.arn
-      }
-    ]
-    slack-webhook-read = [
-      {
-        Sid      = "ReadSlackWebhook"
-        Effect   = "Allow"
-        Action   = "ssm:GetParameter"
-        Resource = aws_ssm_parameter.slack_webhook_url.arn
       }
     ]
   }
