@@ -24,3 +24,9 @@ variable "log_retention_days" {
   type        = number
   default     = 14
 }
+
+variable "exec_services" {
+  description = "Services whose task roles may open ECS Exec sessions"
+  type        = list(string)
+  default     = []
+}
