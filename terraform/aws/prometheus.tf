@@ -40,6 +40,7 @@ module "prometheus_service" {
   task_role_arn                      = module.ecs.task_role_arns["prometheus"]
   subnet_ids                         = module.network.private_subnet_ids
   security_group_ids                 = [aws_security_group.prometheus.id]
+  enable_execute_command             = true
   deployment_minimum_healthy_percent = 0
   deployment_maximum_percent         = 100
 
