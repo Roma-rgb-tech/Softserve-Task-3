@@ -1,4 +1,4 @@
-name: "Terraform CD (Apply & Destroy)"
+name: "Terraform CD (Plan, Apply & Destroy)"
 
 on:
   workflow_dispatch:
@@ -6,9 +6,10 @@ on:
       action:
         description: "Choose the action Terraform should perform"
         required: true
-        default: "apply"
+        default: "plan"
         type: choice
         options:
+          - plan
           - apply
           - destroy
 
@@ -64,54 +65,57 @@ jobs:
       - name: Terraform Init
         run: terraform init -input=false
 
+      - name: Terraform Plan
+        if: env.ACTION == 'plan'
+        run: terraform plan -input=false
+
       - name: Terraform Apply
         if: env.ACTION == 'apply'
         run: terraform apply -auto-approve -input=false
 
-      - name: Read monitoring outputs
+      - name: Read outputs
         run: |
           echo "GRAFANA_URL=$(terraform output -raw grafana_url 2>/dev/null || true)" >> "$GITHUB_ENV"
-          echo "MONITORING_SG_ID=$(terraform output -raw monitoring_security_group_id 2>/dev/null || true)" >> "$GITHUB_ENV"
           echo "KEYCLOAK_URL=$(terraform output -raw keycloak_url 2>/dev/null || true)" >> "$GITHUB_ENV"
           echo "WEB_ALB_SG_ID=$(terraform output -raw web_alb_security_group_id 2>/dev/null || true)" >> "$GITHUB_ENV"
           echo "RUNNER_CIDR=$(curl -fsS https://checkip.amazonaws.com)/32" >> "$GITHUB_ENV"
 
-      - name: Allow runner to reach Grafana
-        if: env.MONITORING_SG_ID != ''
-        run: aws ec2 authorize-security-group-ingress --group-id "$MONITORING_SG_ID" --protocol tcp --port 3000 --cidr "$RUNNER_CIDR"
+      - name: Allow runner to reach the web ALB
+        if: env.WEB_ALB_SG_ID != ''
+        run: aws ec2 authorize-security-group-ingress --group-id "$WEB_ALB_SG_ID" --protocol tcp --port 443 --cidr "$RUNNER_CIDR"
 
       - name: Wait for Grafana
-        if: env.MONITORING_SG_ID != ''
-        run: curl -fsS --retry 30 --retry-delay 10 --retry-all-errors "$GRAFANA_URL/api/health"
+        if: env.WEB_ALB_SG_ID != ''
+        run: curl -fsS --retry 60 --retry-delay 10 --retry-all-errors "$GRAFANA_URL/api/health"
 
       - name: Grafana ${{ inputs.action }}
-        if: env.MONITORING_SG_ID != ''
+        if: env.WEB_ALB_SG_ID != ''
         working-directory: ./terraform/grafana
         run: |
           terraform init -input=false
-          terraform "$ACTION" -auto-approve -input=false
-
-      - name: Revoke runner access to Grafana
-        if: always() && env.MONITORING_SG_ID != ''
-        run: aws ec2 revoke-security-group-ingress --group-id "$MONITORING_SG_ID" --protocol tcp --port 3000 --cidr "$RUNNER_CIDR" || true
-
-      - name: Allow runner to reach Keycloak
-        if: env.WEB_ALB_SG_ID != '' && env.ACTION == 'apply'
-        run: aws ec2 authorize-security-group-ingress --group-id "$WEB_ALB_SG_ID" --protocol tcp --port 443 --cidr "$RUNNER_CIDR"
+          if [ "$ACTION" = "plan" ]; then
+            terraform plan -input=false
+          else
+            terraform "$ACTION" -auto-approve -input=false
+          fi
 
       - name: Wait for Keycloak
-        if: env.WEB_ALB_SG_ID != '' && env.ACTION == 'apply'
+        if: env.WEB_ALB_SG_ID != '' && env.ACTION != 'destroy'
         run: curl -fsS --retry 60 --retry-delay 10 --retry-all-errors "$KEYCLOAK_URL/realms/master" > /dev/null
 
-      - name: Keycloak apply
-        if: env.WEB_ALB_SG_ID != '' && env.ACTION == 'apply'
+      - name: Keycloak ${{ inputs.action }}
+        if: env.WEB_ALB_SG_ID != '' && env.ACTION != 'destroy'
         working-directory: ./terraform/keycloak
         run: |
           terraform init -input=false
-          terraform apply -auto-approve -input=false
+          if [ "$ACTION" = "plan" ]; then
+            terraform plan -input=false
+          else
+            terraform apply -auto-approve -input=false
+          fi
 
-      - name: Revoke runner access to Keycloak
-        if: always() && env.WEB_ALB_SG_ID != '' && env.ACTION == 'apply'
+      - name: Revoke runner access to the web ALB
+        if: always() && env.WEB_ALB_SG_ID != ''
         run: aws ec2 revoke-security-group-ingress --group-id "$WEB_ALB_SG_ID" --protocol tcp --port 443 --cidr "$RUNNER_CIDR" || true
 
       - name: Terraform Destroy
