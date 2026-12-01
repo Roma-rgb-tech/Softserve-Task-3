@@ -1,7 +1,14 @@
 #!/bin/bash
 set -euo pipefail
 
-echo "PROMETHEUS_REMOTE_WRITE_URL=http://${monitoring_ip}:9090/api/v1/write" >> /etc/default/alloy
+mkdir -p /etc/systemd/resolved.conf.d
+cat > /etc/systemd/resolved.conf.d/cloud-map.conf <<EOF
+[Resolve]
+DNS=169.254.169.253
+Domains=~${dns_namespace}
+EOF
+systemctl restart systemd-resolved
+echo "PROMETHEUS_REMOTE_WRITE_URL=http://${prometheus_host}:9090/api/v1/write" >> /etc/default/alloy
 systemctl restart alloy
 
 db_password=$(aws ssm get-parameter --region "${region}" --name "${db_password_parameter}" --with-decryption --query Parameter.Value --output text)

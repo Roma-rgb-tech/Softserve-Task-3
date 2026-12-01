@@ -80,3 +80,24 @@ variable "enable_execute_command" {
   type        = bool
   default     = false
 }
+
+variable "efs_volumes" {
+  description = "EFS access points mounted into the task, keyed by volume name"
+  type = map(object({
+    file_system_id  = string
+    access_point_id = string
+  }))
+  default = {}
+}
+
+variable "deployment_minimum_healthy_percent" {
+  description = "Lower limit of running tasks during a deployment, as a percent of the desired count"
+  type        = number
+  default     = 100
+}
+
+variable "deployment_maximum_percent" {
+  description = "Upper limit of running tasks during a deployment, as a percent of the desired count"
+  type        = number
+  default     = 200
+}

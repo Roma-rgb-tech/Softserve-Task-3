@@ -26,15 +26,35 @@ resource "aws_ecs_task_definition" "this" {
     operating_system_family = "LINUX"
     cpu_architecture        = "X86_64"
   }
+
+  dynamic "volume" {
+    for_each = var.efs_volumes
+
+    content {
+      name = volume.key
+
+      efs_volume_configuration {
+        file_system_id     = volume.value.file_system_id
+        transit_encryption = "ENABLED"
+
+        authorization_config {
+          access_point_id = volume.value.access_point_id
+          iam             = "ENABLED"
+        }
+      }
+    }
+  }
 }
 
 resource "aws_ecs_service" "this" {
-  name                              = var.name
-  cluster                           = var.cluster_name
-  task_definition                   = aws_ecs_task_definition.this.arn
-  desired_count                     = var.desired_count
-  health_check_grace_period_seconds = var.load_balancer == null ? null : var.health_check_grace_period_seconds
-  enable_execute_command            = var.enable_execute_command
+  name                               = var.name
+  cluster                            = var.cluster_name
+  task_definition                    = aws_ecs_task_definition.this.arn
+  desired_count                      = var.desired_count
+  deployment_minimum_healthy_percent = var.deployment_minimum_healthy_percent
+  deployment_maximum_percent         = var.deployment_maximum_percent
+  health_check_grace_period_seconds  = var.load_balancer == null ? null : var.health_check_grace_period_seconds
+  enable_execute_command             = var.enable_execute_command
 
   capacity_provider_strategy {
     capacity_provider = "FARGATE"

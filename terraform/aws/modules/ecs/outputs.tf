@@ -29,3 +29,7 @@ output "execution_role_names" {
 output "task_role_arns" {
   value = { for name, role in aws_iam_role.task : name => role.arn }
 }
+
+output "task_role_names" {
+  value = { for name, role in aws_iam_role.task : name => role.name }
+}

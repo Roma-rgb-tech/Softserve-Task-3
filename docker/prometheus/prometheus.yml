@@ -12,3 +12,12 @@ scrape_configs:
       - names: ["grafana.llm.local"]
         type: A
         port: 3000
+
+  - job_name: keycloak
+    dns_sd_configs:
+      - names: ["keycloak.llm.local"]
+        type: A
+        port: 9000
+    relabel_configs:
+      - target_label: role
+        replacement: keycloak

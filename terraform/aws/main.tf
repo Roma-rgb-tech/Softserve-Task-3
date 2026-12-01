@@ -17,7 +17,7 @@ module "ecs" {
   environment   = var.environment
   vpc_id        = module.network.vpc_id
   services      = ["ollama", "open-webui", "prometheus", "grafana", "keycloak"]
-  exec_services = ["keycloak"]
+  exec_services = ["keycloak", "prometheus"]
 }
 
 module "efs" {
@@ -57,7 +57,8 @@ module "bastion" {
   key_name           = aws_key_pair.main.key_name
   root_volume_size   = 8
   user_data = templatefile("${path.module}/templates/alloy.sh.tftpl", {
-    monitoring_ip = module.monitoring.private_ip
+    prometheus_host = "prometheus.${module.ecs.namespace_name}"
+    dns_namespace   = module.ecs.namespace_name
   })
 }
 
@@ -74,6 +75,8 @@ module "monitoring" {
   user_data = templatefile("${path.module}/templates/monitoring.sh.tftpl", {
     region                     = var.aws_region
     environment                = var.environment
+    prometheus_host            = "prometheus.${module.ecs.namespace_name}"
+    dns_namespace              = module.ecs.namespace_name
     grafana_password_parameter = aws_ssm_parameter.grafana_admin_password.name
     grafana_root_url           = module.web_alb.urls["grafana"]
     slack_webhook_parameter    = aws_ssm_parameter.slack_webhook_url.name
@@ -155,7 +158,8 @@ module "open_webui" {
   key_name           = aws_key_pair.main.key_name
   user_data = templatefile("${path.module}/templates/open-webui.sh.tftpl", {
     region                       = var.aws_region
-    monitoring_ip                = module.monitoring.private_ip
+    prometheus_host              = "prometheus.${module.ecs.namespace_name}"
+    dns_namespace                = module.ecs.namespace_name
     db_host                      = module.database.address
     db_name                      = module.database.db_name
     db_master_username           = module.database.username
@@ -201,13 +205,14 @@ module "llm" {
   instance_security_group_ids = [aws_security_group.app.id]
   alb_security_group_ids      = [aws_security_group.alb.id]
   user_data = templatefile("${path.module}/templates/ollama.sh.tftpl", {
-    monitoring_ip = module.monitoring.private_ip
-    model         = "qwen2.5:3b"
-    num_parallel  = var.ollama_num_parallel
-    max_queue     = var.ollama_max_queue
-    num_thread    = var.ollama_num_thread
-    asg_name      = "${var.environment}-llm-asg"
-    hook_name     = "ollama-ready"
+    prometheus_host = "prometheus.${module.ecs.namespace_name}"
+    dns_namespace   = module.ecs.namespace_name
+    model           = "qwen2.5:3b"
+    num_parallel    = var.ollama_num_parallel
+    max_queue       = var.ollama_max_queue
+    num_thread      = var.ollama_num_thread
+    asg_name        = "${var.environment}-llm-asg"
+    hook_name       = "ollama-ready"
   })
 }
 
