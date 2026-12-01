@@ -1,6 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
+mkdir -p /etc/systemd/resolved.conf.d
+cat > /etc/systemd/resolved.conf.d/cloud-map.conf <<EOF
+[Resolve]
+DNS=169.254.169.253
+Domains=~${dns_namespace}
+EOF
+systemctl restart systemd-resolved
 sed -i 's#http://localhost:9090/api/v1/write#http://${prometheus_host}:9090/api/v1/write#' /etc/alloy/config.alloy
 systemctl disable --now prometheus
 systemctl restart alloy

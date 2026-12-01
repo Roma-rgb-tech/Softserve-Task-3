@@ -58,6 +58,7 @@ module "bastion" {
   root_volume_size   = 8
   user_data = templatefile("${path.module}/templates/alloy.sh.tftpl", {
     prometheus_host = "prometheus.${module.ecs.namespace_name}"
+    dns_namespace   = module.ecs.namespace_name
   })
 }
 
@@ -75,6 +76,7 @@ module "monitoring" {
     region                     = var.aws_region
     environment                = var.environment
     prometheus_host            = "prometheus.${module.ecs.namespace_name}"
+    dns_namespace              = module.ecs.namespace_name
     grafana_password_parameter = aws_ssm_parameter.grafana_admin_password.name
     grafana_root_url           = module.web_alb.urls["grafana"]
     slack_webhook_parameter    = aws_ssm_parameter.slack_webhook_url.name
@@ -157,6 +159,7 @@ module "open_webui" {
   user_data = templatefile("${path.module}/templates/open-webui.sh.tftpl", {
     region                       = var.aws_region
     prometheus_host              = "prometheus.${module.ecs.namespace_name}"
+    dns_namespace                = module.ecs.namespace_name
     db_host                      = module.database.address
     db_name                      = module.database.db_name
     db_master_username           = module.database.username
@@ -203,6 +206,7 @@ module "llm" {
   alb_security_group_ids      = [aws_security_group.alb.id]
   user_data = templatefile("${path.module}/templates/ollama.sh.tftpl", {
     prometheus_host = "prometheus.${module.ecs.namespace_name}"
+    dns_namespace   = module.ecs.namespace_name
     model           = "qwen2.5:3b"
     num_parallel    = var.ollama_num_parallel
     max_queue       = var.ollama_max_queue
