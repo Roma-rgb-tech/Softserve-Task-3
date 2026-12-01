@@ -14,9 +14,10 @@ module "network" {
 module "ecs" {
   source = "./modules/ecs"
 
-  environment = var.environment
-  vpc_id      = module.network.vpc_id
-  services    = ["ollama", "open-webui", "prometheus", "grafana", "keycloak"]
+  environment   = var.environment
+  vpc_id        = module.network.vpc_id
+  services      = ["ollama", "open-webui", "prometheus", "grafana", "keycloak"]
+  exec_services = ["keycloak"]
 }
 
 module "efs" {
