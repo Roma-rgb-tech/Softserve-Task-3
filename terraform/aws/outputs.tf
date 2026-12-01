@@ -61,3 +61,7 @@ output "open_webui_oidc_client_secret_parameter" {
 output "keycloak_private_url" {
   value = "http://keycloak.${module.ecs.namespace_name}:8080"
 }
+
+output "prometheus_private_url" {
+  value = "http://prometheus.${module.ecs.namespace_name}:9090"
+}

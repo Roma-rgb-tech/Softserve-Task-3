@@ -122,14 +122,6 @@ resource "aws_security_group" "monitoring" {
     security_groups = [aws_security_group.bastion.id]
   }
 
-  ingress {
-    description     = "Prometheus remote write from Alloy agents"
-    from_port       = 9090
-    to_port         = 9090
-    protocol        = "tcp"
-    security_groups = [aws_security_group.app.id, aws_security_group.bastion.id, aws_security_group.open_webui.id, aws_security_group.keycloak.id]
-  }
-
   egress {
     description = "Outbound for AWS APIs, Slack and packages"
     from_port   = 0
@@ -292,6 +284,14 @@ resource "aws_security_group" "keycloak" {
   }
 
   ingress {
+    description     = "Keycloak metrics scraped by Prometheus"
+    from_port       = 9000
+    to_port         = 9000
+    protocol        = "tcp"
+    security_groups = [aws_security_group.prometheus.id]
+  }
+
+  ingress {
     description = "Infinispan cluster traffic between Keycloak tasks"
     from_port   = 7800
     to_port     = 7800
@@ -318,5 +318,32 @@ resource "aws_security_group" "keycloak" {
 
   tags = {
     Name = "${var.environment}-keycloak-sg"
+  }
+}
+
+resource "aws_security_group" "prometheus" {
+  name        = "${var.environment}-prometheus-sg"
+  description = "Prometheus tasks on Fargate"
+  vpc_id      = module.network.vpc_id
+
+  ingress {
+    description     = "Remote write from Alloy agents and queries from Grafana"
+    from_port       = 9090
+    to_port         = 9090
+    protocol        = "tcp"
+    security_groups = [aws_security_group.app.id, aws_security_group.bastion.id, aws_security_group.open_webui.id, aws_security_group.monitoring.id]
+  }
+
+  egress {
+    description = "Outbound for scrape targets, EFS and image pulls"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    #tfsec:ignore:aws-ec2-no-public-egress-sgr
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "${var.environment}-prometheus-sg"
   }
 }
