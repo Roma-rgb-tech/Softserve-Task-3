@@ -32,6 +32,7 @@ module "keycloak_service" {
   subnet_ids                        = module.network.private_subnet_ids
   security_group_ids                = [aws_security_group.keycloak.id]
   health_check_grace_period_seconds = 300
+  enable_execute_command            = true
 
   load_balancer = {
     target_group_arn = module.web_alb.target_group_arns["keycloak"]
