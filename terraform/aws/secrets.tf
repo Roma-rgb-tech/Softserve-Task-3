@@ -42,6 +42,17 @@ resource "aws_ssm_parameter" "open_webui_db_password" {
 }
 
 #tfsec:ignore:aws-ssm-secret-use-customer-key
+resource "aws_ssm_parameter" "open_webui_database_url" {
+  name  = "/${lower(var.environment)}/open-webui/database-url"
+  type  = "SecureString"
+  value = "postgresql://openwebui:${random_password.open_webui_db.result}@${module.database.address}:5432/openwebui?sslmode=require"
+
+  tags = {
+    Name = "${var.environment}-open-webui-database-url"
+  }
+}
+
+#tfsec:ignore:aws-ssm-secret-use-customer-key
 resource "aws_ssm_parameter" "open_webui_secret_key" {
   name  = "/${lower(var.environment)}/open-webui/secret-key"
   type  = "SecureString"

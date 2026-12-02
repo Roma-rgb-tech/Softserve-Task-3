@@ -17,7 +17,7 @@ module "ecs" {
   environment   = var.environment
   vpc_id        = module.network.vpc_id
   services      = ["ollama", "open-webui", "prometheus", "grafana", "keycloak"]
-  exec_services = ["keycloak", "prometheus", "grafana"]
+  exec_services = ["keycloak", "prometheus", "grafana", "open-webui"]
 }
 
 module "efs" {
@@ -30,6 +30,7 @@ module "efs" {
   access_points = {
     prometheus = { path = "/prometheus", uid = 65534, gid = 65534 }
     grafana    = { path = "/grafana", uid = 472, gid = 0 }
+    open-webui = { path = "/open-webui", uid = 0, gid = 0 }
   }
 }
 
@@ -117,53 +118,6 @@ module "monitoring" {
   }
 }
 
-module "open_webui" {
-  source = "./modules/ec2"
-
-  name               = "open-webui"
-  environment        = var.environment
-  instance_type      = var.open_webui_instance_type
-  subnet_id          = module.network.public_subnet_ids[0]
-  security_group_ids = [aws_security_group.open_webui.id]
-  key_name           = aws_key_pair.main.key_name
-  user_data = templatefile("${path.module}/templates/open-webui.sh.tftpl", {
-    region                       = var.aws_region
-    prometheus_host              = "prometheus.${module.ecs.namespace_name}"
-    dns_namespace                = module.ecs.namespace_name
-    db_host                      = module.database.address
-    db_name                      = module.database.db_name
-    db_master_username           = module.database.username
-    db_master_secret_arn         = module.database.master_user_secret_arn
-    db_password_parameter        = aws_ssm_parameter.open_webui_db_password.name
-    secret_key_parameter         = aws_ssm_parameter.open_webui_secret_key.name
-    ollama_host                  = module.llm.alb_dns_name
-    open_webui_url               = module.web_alb.urls["open-webui"]
-    openid_provider_url          = "http://keycloak.${module.ecs.namespace_name}:8080/realms/${var.keycloak_realm}/.well-known/openid-configuration"
-    oidc_client_secret_parameter = aws_ssm_parameter.open_webui_oidc_client_secret.name
-  })
-
-  policies = {
-    secrets-read = [
-      {
-        Sid    = "ReadOpenWebUIParameters"
-        Effect = "Allow"
-        Action = "ssm:GetParameter"
-        Resource = [
-          aws_ssm_parameter.open_webui_db_password.arn,
-          aws_ssm_parameter.open_webui_secret_key.arn,
-          aws_ssm_parameter.open_webui_oidc_client_secret.arn
-        ]
-      },
-      {
-        Sid      = "ReadDatabaseMasterSecret"
-        Effect   = "Allow"
-        Action   = "secretsmanager:GetSecretValue"
-        Resource = module.database.master_user_secret_arn
-      }
-    ]
-  }
-}
-
 module "llm" {
   source = "./modules/llm"
 
@@ -210,6 +164,7 @@ module "web_alb" {
       port              = 8080
       priority          = 20
       health_check_path = "/health"
+      target_type       = "ip"
     }
     keycloak = {
       subdomain         = "auth"
@@ -221,7 +176,5 @@ module "web_alb" {
     }
   }
 
-  targets = {
-    open-webui = module.open_webui.id
-  }
+  targets = {}
 }

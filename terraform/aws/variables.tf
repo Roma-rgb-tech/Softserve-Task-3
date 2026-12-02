@@ -103,12 +103,6 @@ variable "slack_webhook_url" {
   sensitive   = true
 }
 
-variable "open_webui_instance_type" {
-  description = "Instance type for Open WebUI host"
-  type        = string
-  default     = "t3.small"
-}
-
 variable "domain_name" {
   description = "Domain name for the Route53 hosted zone"
   type        = string
@@ -168,5 +162,5 @@ variable "open_webui_secret_key" {
 variable "image_tag" {
   description = "Container image tag deployed to ECS services"
   type        = string
-  default     = "v0.3.0"
+  default     = "v0.4.1"
 }
