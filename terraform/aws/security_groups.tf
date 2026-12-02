@@ -167,14 +167,6 @@ resource "aws_security_group" "open_webui" {
     security_groups = [aws_security_group.web_alb.id]
   }
 
-  ingress {
-    description     = "SSH from bastion only"
-    from_port       = 22
-    to_port         = 22
-    protocol        = "tcp"
-    security_groups = [aws_security_group.bastion.id]
-  }
-
   egress {
     description = "Outbound for AWS APIs, RDS, ALB and Prometheus"
     from_port   = 0
