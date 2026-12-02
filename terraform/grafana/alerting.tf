@@ -12,11 +12,13 @@ resource "grafana_contact_point" "alerts" {
   }
 
   sns {
-    topic          = data.terraform_remote_state.infra.outputs.alerts_topic_arn
-    auth_provider  = "default"
-    subject        = "[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}"
-    body           = "{{ range .Alerts }}{{ .Annotations.summary }}\n{{ end }}"
-    message_format = "text"
+    topic   = data.terraform_remote_state.infra.outputs.alerts_topic_arn
+    subject = "[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}"
+
+    settings = {
+      topic_arn = data.terraform_remote_state.infra.outputs.alerts_topic_arn
+      message   = "{{ range .Alerts }}{{ .Annotations.summary }}\n{{ end }}"
+    }
   }
 }
 
