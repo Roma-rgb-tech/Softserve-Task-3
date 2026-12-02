@@ -67,12 +67,6 @@ variable "bastion_instance_type" {
   default     = "t3.nano"
 }
 
-variable "app_instance_type" {
-  description = "Instance type for LLM instances in the ASG"
-  type        = string
-  default     = "c7i.large"
-}
-
 variable "db_instance_type" {
   description = "RDS instance class"
   type        = string
@@ -139,12 +133,6 @@ variable "ollama_max_queue" {
   description = "Maximum number of messages waiting on each Ollama instance before it answers 503"
   type        = number
   default     = 10
-}
-
-variable "ollama_num_thread" {
-  description = "CPU threads Ollama uses for generation, equal to the vCPU count of the instance type"
-  type        = number
-  default     = 2
 }
 
 variable "keycloak_admin_password" {
