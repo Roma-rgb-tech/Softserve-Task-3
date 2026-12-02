@@ -85,4 +85,8 @@ resource "aws_ecs_service" "this" {
   service_registries {
     registry_arn = aws_service_discovery_service.this.arn
   }
+
+  lifecycle {
+    ignore_changes = [desired_count]
+  }
 }
