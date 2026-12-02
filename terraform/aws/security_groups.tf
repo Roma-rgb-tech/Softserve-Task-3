@@ -261,11 +261,11 @@ resource "aws_security_group" "keycloak" {
   }
 
   ingress {
-    description = "Keycloak backchannel from Open WebUI host"
-    from_port   = 8080
-    to_port     = 8080
-    protocol    = "tcp"
-    cidr_blocks = var.public_subnet_cidrs
+    description     = "Keycloak backchannel from Open WebUI tasks"
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = "tcp"
+    security_groups = [aws_security_group.open_webui.id]
   }
 
   ingress {
