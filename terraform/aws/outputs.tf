@@ -7,15 +7,11 @@ output "monitoring_public_ip" {
 }
 
 output "grafana_url" {
-  value = "http://${module.monitoring.public_ip}:3000"
+  value = module.web_alb.urls["grafana"]
 }
 
 output "grafana_admin_password_parameter" {
   value = aws_ssm_parameter.grafana_admin_password.name
-}
-
-output "monitoring_security_group_id" {
-  value = aws_security_group.monitoring.id
 }
 
 output "alb_dns_name" {
@@ -28,10 +24,6 @@ output "alerts_topic_arn" {
 
 output "route53_name_servers" {
   value = aws_route53_zone.main.name_servers
-}
-
-output "grafana_domain_url" {
-  value = module.web_alb.urls["grafana"]
 }
 
 output "open_webui_domain_url" {
@@ -64,4 +56,8 @@ output "keycloak_private_url" {
 
 output "prometheus_private_url" {
   value = "http://prometheus.${module.ecs.namespace_name}:9090"
+}
+
+output "slack_webhook_parameter" {
+  value = aws_ssm_parameter.slack_webhook_url.name
 }

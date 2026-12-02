@@ -1,14 +1,31 @@
-resource "terraform_data" "external_alertmanager" {
-  input            = "external"
-  triggers_replace = data.terraform_remote_state.infra.outputs.grafana_url
+data "aws_ssm_parameter" "slack_webhook_url" {
+  name = data.terraform_remote_state.infra.outputs.slack_webhook_parameter
+}
 
-  provisioner "local-exec" {
-    command = "curl -fsS -u \"admin:$GRAFANA_PASSWORD\" -H 'Content-Type: application/json' -X POST -d '{\"alertmanagersChoice\":\"${self.input}\"}' ${data.terraform_remote_state.infra.outputs.grafana_url}/api/v1/ngalert/admin_config"
+resource "grafana_contact_point" "alerts" {
+  name = "slack-and-mail"
 
-    environment = {
-      GRAFANA_PASSWORD = data.aws_ssm_parameter.grafana_admin_password.value
-    }
+  slack {
+    url   = data.aws_ssm_parameter.slack_webhook_url.value
+    title = "[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}"
+    text  = "{{ range .Alerts }}{{ .Annotations.summary }}\n{{ end }}"
   }
 
-  depends_on = [grafana_data_source.alertmanager]
+  sns {
+    topic   = data.terraform_remote_state.infra.outputs.alerts_topic_arn
+    subject = "[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}"
+
+    settings = {
+      topic_arn = data.terraform_remote_state.infra.outputs.alerts_topic_arn
+      message   = "{{ range .Alerts }}{{ .Annotations.summary }}\n{{ end }}"
+    }
+  }
+}
+
+resource "grafana_notification_policy" "this" {
+  contact_point   = grafana_contact_point.alerts.name
+  group_by        = ["alertname", "role"]
+  group_wait      = "30s"
+  group_interval  = "5m"
+  repeat_interval = "4h"
 }

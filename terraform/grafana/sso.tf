@@ -1,5 +1,5 @@
 locals {
-  grafana_url                   = data.terraform_remote_state.infra.outputs.grafana_domain_url
+  grafana_url                   = data.terraform_remote_state.infra.outputs.grafana_url
   keycloak_oidc_url             = "${data.terraform_remote_state.infra.outputs.keycloak_url}/realms/${var.keycloak_realm}/protocol/openid-connect"
   keycloak_backchannel_oidc_url = "${data.terraform_remote_state.infra.outputs.keycloak_private_url}/realms/${var.keycloak_realm}/protocol/openid-connect"
 }

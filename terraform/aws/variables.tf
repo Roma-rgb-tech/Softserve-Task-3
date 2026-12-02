@@ -168,5 +168,5 @@ variable "open_webui_secret_key" {
 variable "image_tag" {
   description = "Container image tag deployed to ECS services"
   type        = string
-  default     = "v0.2.0"
+  default     = "v0.3.0"
 }

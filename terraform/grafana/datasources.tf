@@ -22,17 +22,3 @@ resource "grafana_data_source" "cloudwatch" {
 
   depends_on = [grafana_data_source.prometheus]
 }
-
-resource "grafana_data_source" "alertmanager" {
-  type = "alertmanager"
-  name = "Alertmanager"
-  uid  = "alertmanager"
-  url  = "http://localhost:9093"
-
-  json_data_encoded = jsonencode({
-    implementation             = "prometheus"
-    handleGrafanaManagedAlerts = true
-  })
-
-  depends_on = [grafana_data_source.prometheus]
-}
