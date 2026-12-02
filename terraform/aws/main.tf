@@ -17,7 +17,7 @@ module "ecs" {
   environment   = var.environment
   vpc_id        = module.network.vpc_id
   services      = ["ollama", "open-webui", "prometheus", "grafana", "keycloak"]
-  exec_services = ["keycloak", "prometheus", "grafana", "open-webui"]
+  exec_services = ["keycloak", "prometheus", "grafana", "open-webui", "ollama"]
 }
 
 module "efs" {

@@ -164,3 +164,39 @@ variable "image_tag" {
   type        = string
   default     = "v0.4.1"
 }
+
+variable "ollama_cpu" {
+  description = "CPU units for each Ollama task, 1024 per vCPU"
+  type        = number
+  default     = 2048
+}
+
+variable "ollama_memory" {
+  description = "Memory in MiB for each Ollama task"
+  type        = number
+  default     = 8192
+}
+
+variable "ollama_min_count" {
+  description = "Minimum number of Ollama tasks"
+  type        = number
+  default     = 2
+}
+
+variable "ollama_max_count" {
+  description = "Maximum number of Ollama tasks"
+  type        = number
+  default     = 4
+}
+
+variable "ollama_cpu_target" {
+  description = "Average CPU utilization of Ollama tasks the service keeps"
+  type        = number
+  default     = 70
+}
+
+variable "ollama_requests_target" {
+  description = "Requests per minute per Ollama task the service keeps"
+  type        = number
+  default     = 10
+}

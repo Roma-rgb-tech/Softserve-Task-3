@@ -135,7 +135,7 @@ module "open_webui_service" {
         { containerPort = 8080, protocol = "tcp" },
       ]
       environment = [
-        { name = "OLLAMA_BASE_URL", value = "http://${module.llm.alb_dns_name}" },
+        { name = "OLLAMA_BASE_URL", value = "http://${aws_lb.ollama.dns_name}" },
         { name = "AIOHTTP_CLIENT_TIMEOUT", value = "900" },
         { name = "ENABLE_PERSISTENT_CONFIG", value = "false" },
         { name = "ENABLE_TITLE_GENERATION", value = "false" },
