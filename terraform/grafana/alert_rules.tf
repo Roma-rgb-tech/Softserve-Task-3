@@ -67,11 +67,9 @@ locals {
   }
 
   services = {
-    alloy      = "alloy.service"
-    ollama     = "ollama.service"
-    ssh        = "ssh.socket"
-    docker     = "docker.service"
-    open-webui = "open-webui.service"
+    alloy  = "alloy.service"
+    ollama = "ollama.service"
+    ssh    = "ssh.socket"
   }
 
   service_rules = {
@@ -85,7 +83,7 @@ locals {
     }
   }
 
-  instance_roles = ["bastion", "open-webui", "ollama"]
+  instance_roles = ["bastion", "ollama"]
 
   instance_rules = {
     for role in local.instance_roles : "llm-test-ec2-instance-down-${role}" => {
