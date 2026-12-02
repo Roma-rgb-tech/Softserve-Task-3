@@ -1,5 +1,6 @@
 locals {
   llm_alb_dimensions = { LoadBalancer = "*" }
+  llm_ecs_dimensions = { ClusterName = "*", ServiceName = "ollama" }
 
   llm_owui_requests = "{__name__=~\"http_server_requests(_total)?\", role=\"open-webui\"}"
   llm_owui_duration = "{__name__=~\"http_server_duration(_milliseconds)?_bucket\", role=\"open-webui\"}"
@@ -7,11 +8,11 @@ locals {
 
   llm_stats = [
     {
-      title  = "Ollama hosts active"
+      title  = "Ollama tasks running"
       unit   = "none"
       calc   = "lastNotNull"
       steps  = [{ color = "red", value = null }, { color = "orange", value = 1 }, { color = "green", value = 2 }]
-      target = { refId = "A", datasource = local.datasources.prometheus, instant = true, expr = "count(node_systemd_unit_state{name=\"ollama.service\", state=\"active\"} == 1) or vector(0)" }
+      target = merge(local.cloudwatch_query, { refId = "A", namespace = "ECS/ContainerInsights", metricName = "RunningTaskCount", statistic = "Maximum", dimensions = local.llm_ecs_dimensions })
     },
     {
       title  = "ALB healthy hosts"
@@ -52,24 +53,20 @@ locals {
 
   llm_timeseries = [
     {
-      title = "Ollama hosts CPU"
+      title = "Ollama tasks CPU"
       unit  = "percent"
-      targets = [{
-        refId        = "A"
-        datasource   = local.datasources.prometheus
-        expr         = "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\", role=\"ollama\"}[5m])))"
-        legendFormat = "{{instance}}"
-      }]
+      targets = [
+        merge(local.cloudwatch_query, { refId = "A", namespace = "AWS/ECS", metricName = "CPUUtilization", statistic = "Average", dimensions = local.llm_ecs_dimensions, label = "average" }),
+        merge(local.cloudwatch_query, { refId = "B", namespace = "AWS/ECS", metricName = "CPUUtilization", statistic = "Maximum", dimensions = local.llm_ecs_dimensions, label = "max" }),
+      ]
     },
     {
-      title = "Ollama hosts memory"
+      title = "Ollama tasks memory"
       unit  = "percent"
-      targets = [{
-        refId        = "A"
-        datasource   = local.datasources.prometheus
-        expr         = "100 * (1 - node_memory_MemAvailable_bytes{role=\"ollama\"} / node_memory_MemTotal_bytes{role=\"ollama\"})"
-        legendFormat = "{{instance}}"
-      }]
+      targets = [
+        merge(local.cloudwatch_query, { refId = "A", namespace = "AWS/ECS", metricName = "MemoryUtilization", statistic = "Average", dimensions = local.llm_ecs_dimensions, label = "average" }),
+        merge(local.cloudwatch_query, { refId = "B", namespace = "AWS/ECS", metricName = "MemoryUtilization", statistic = "Maximum", dimensions = local.llm_ecs_dimensions, label = "max" }),
+      ]
     },
     {
       title = "LLM requests (ALB)"
