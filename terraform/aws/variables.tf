@@ -79,12 +79,6 @@ variable "db_instance_class" {
   default     = "db.t3.micro"
 }
 
-variable "monitoring_instance_type" {
-  description = "Instance type for the monitoring host"
-  type        = string
-  default     = "t3.small"
-}
-
 variable "alert_email" {
   description = "Email address for alert notifications"
   type        = string

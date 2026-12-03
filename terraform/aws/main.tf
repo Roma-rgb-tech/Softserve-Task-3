@@ -64,60 +64,6 @@ module "bastion" {
   })
 }
 
-#tfsec:ignore:aws-iam-no-policy-wildcards
-module "monitoring" {
-  source = "./modules/ec2"
-
-  name               = "monitoring"
-  environment        = var.environment
-  instance_type      = var.monitoring_instance_type
-  subnet_id          = module.network.public_subnet_ids[1]
-  security_group_ids = [aws_security_group.monitoring.id]
-  key_name           = aws_key_pair.main.key_name
-  user_data = templatefile("${path.module}/templates/monitoring.sh.tftpl", {
-    region          = var.aws_region
-    environment     = var.environment
-    prometheus_host = "prometheus.${module.ecs.namespace_name}"
-    dns_namespace   = module.ecs.namespace_name
-  })
-
-  policies = {
-    cloudwatch-read = [
-      {
-        Sid    = "CloudWatchRead"
-        Effect = "Allow"
-        Action = [
-          "cloudwatch:DescribeAlarmsForMetric",
-          "cloudwatch:DescribeAlarmHistory",
-          "cloudwatch:DescribeAlarms",
-          "cloudwatch:ListMetrics",
-          "cloudwatch:GetMetricData",
-          "cloudwatch:GetMetricStatistics",
-          "cloudwatch:GetInsightRuleReport",
-          "ec2:DescribeTags",
-          "ec2:DescribeInstances",
-          "ec2:DescribeRegions",
-          "tag:GetResources"
-        ]
-        Resource = "*"
-      }
-    ]
-    cloudwatch-publish = [
-      {
-        Sid      = "PublishLlmScalingMetrics"
-        Effect   = "Allow"
-        Action   = "cloudwatch:PutMetricData"
-        Resource = "*"
-        Condition = {
-          StringEquals = {
-            "cloudwatch:namespace" = "LLM"
-          }
-        }
-      }
-    ]
-  }
-}
-
 module "web_alb" {
   source = "./modules/web_alb"
 

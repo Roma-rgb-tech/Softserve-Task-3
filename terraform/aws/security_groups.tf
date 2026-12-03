@@ -85,33 +85,6 @@ resource "aws_security_group" "db" {
   }
 }
 
-resource "aws_security_group" "monitoring" {
-  name        = "${var.environment}-monitoring-sg"
-  description = "Monitoring host with Grafana, Prometheus and Alertmanager"
-  vpc_id      = module.network.vpc_id
-
-  ingress {
-    description     = "SSH from bastion only"
-    from_port       = 22
-    to_port         = 22
-    protocol        = "tcp"
-    security_groups = [aws_security_group.bastion.id]
-  }
-
-  egress {
-    description = "Outbound for AWS APIs, Slack and packages"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    #tfsec:ignore:aws-ec2-no-public-egress-sgr
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = {
-    Name = "${var.environment}-monitoring-sg"
-  }
-}
-
 resource "aws_security_group" "alb" {
   name        = "${var.environment}-alb-sg"
   description = "Internal ALB in front of Ollama"
@@ -311,7 +284,6 @@ resource "aws_security_group" "prometheus" {
     security_groups = [
       aws_security_group.bastion.id,
       aws_security_group.open_webui.id,
-      aws_security_group.monitoring.id,
       aws_security_group.grafana.id,
       aws_security_group.alloy.id,
     ]
