@@ -34,11 +34,6 @@ module "efs" {
   }
 }
 
-resource "aws_key_pair" "main" {
-  key_name   = "${var.environment}-key"
-  public_key = var.ssh_public_key
-}
-
 module "database" {
   source = "./modules/database"
 
@@ -46,22 +41,6 @@ module "database" {
   subnet_ids         = module.network.db_subnet_ids
   security_group_ids = [aws_security_group.db.id]
   instance_class     = var.db_instance_class
-}
-
-module "bastion" {
-  source = "./modules/ec2"
-
-  name               = "bastion"
-  environment        = var.environment
-  instance_type      = var.bastion_instance_type
-  subnet_id          = module.network.public_subnet_ids[0]
-  security_group_ids = [aws_security_group.bastion.id]
-  key_name           = aws_key_pair.main.key_name
-  root_volume_size   = 8
-  user_data = templatefile("${path.module}/templates/alloy.sh.tftpl", {
-    prometheus_host = "prometheus.${module.ecs.namespace_name}"
-    dns_namespace   = module.ecs.namespace_name
-  })
 }
 
 module "web_alb" {

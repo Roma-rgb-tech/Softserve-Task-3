@@ -1,98 +1,11 @@
 locals {
-  host = "{{ $labels.instance }} ({{ $labels.role }})"
-
   promql = {
-    cpu         = "100 * (1 - avg by (instance, role) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))"
-    memory      = "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)"
-    disk        = "max by (instance, role) (100 * (1 - node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"}))"
-    service     = "max by (instance, role) (node_systemd_unit_state{name=\"%s\", state=\"active\"})"
-    instance_up = "count(timestamp(up{role=\"%s\"}) > time() - 180) or vector(0)"
-    rds_cpu     = "max by (dimension_DBInstanceIdentifier) (aws_rds_cpuutilization_average)"
-    rds_mem     = "min by (dimension_DBInstanceIdentifier) (aws_rds_freeable_memory_average)"
-    rds_sto     = "min by (dimension_DBInstanceIdentifier) (aws_rds_free_storage_space_average)"
-    alb_hhc     = "min by (dimension_TargetGroup) (aws_applicationelb_healthy_host_count_minimum)"
-    alb_4xx     = "sum by (dimension_TargetGroup) (aws_applicationelb_httpcode_target_4_xx_count_sum)"
-    alb_5xx     = "sum by (dimension_TargetGroup) (aws_applicationelb_httpcode_target_5_xx_count_sum)"
-  }
-
-  ec2_rules = {
-    "llm-test-ec2-low-cpu" = {
-      expr      = local.promql.cpu
-      operator  = "gt"
-      threshold = 70
-      severity  = "low"
-      no_data   = "NoData"
-      summary   = "CPU usage on ${local.host} is {{ humanize $values.A.Value }}%"
-    }
-    "llm-test-ec2-high-cpu" = {
-      expr      = local.promql.cpu
-      operator  = "gt"
-      threshold = 90
-      severity  = "high"
-      no_data   = "NoData"
-      summary   = "CPU usage on ${local.host} is {{ humanize $values.A.Value }}%"
-    }
-    "llm-test-ec2-low-memory" = {
-      expr      = local.promql.memory
-      operator  = "gt"
-      threshold = 80
-      severity  = "low"
-      no_data   = "NoData"
-      summary   = "Memory usage on ${local.host} is {{ humanize $values.A.Value }}%"
-    }
-    "llm-test-ec2-high-memory" = {
-      expr      = local.promql.memory
-      operator  = "gt"
-      threshold = 90
-      severity  = "high"
-      no_data   = "NoData"
-      summary   = "Memory usage on ${local.host} is {{ humanize $values.A.Value }}%"
-    }
-    "llm-test-ec2-low-disk-space" = {
-      expr      = local.promql.disk
-      operator  = "gt"
-      threshold = 80
-      severity  = "low"
-      no_data   = "NoData"
-      summary   = "Disk usage on / on ${local.host} is {{ humanize $values.A.Value }}%"
-    }
-    "llm-test-ec2-high-disk-space" = {
-      expr      = local.promql.disk
-      operator  = "gt"
-      threshold = 90
-      severity  = "high"
-      no_data   = "NoData"
-      summary   = "Disk usage on / on ${local.host} is {{ humanize $values.A.Value }}%"
-    }
-  }
-
-  services = {
-    alloy = "alloy.service"
-    ssh   = "ssh.socket"
-  }
-
-  service_rules = {
-    for name, unit in local.services : "llm-test-ec2-service-${name}" => {
-      expr      = format(local.promql.service, unit)
-      operator  = "lt"
-      threshold = 1
-      severity  = "high"
-      no_data   = "NoData"
-      summary   = "${unit} is not active on ${local.host}"
-    }
-  }
-
-  instance_roles = ["bastion"]
-
-  instance_rules = {
-    for role in local.instance_roles : "llm-test-ec2-instance-down-${role}" => {
-      expr      = format(local.promql.instance_up, role)
-      operator  = "lt"
-      threshold = 1
-      severity  = "high"
-      no_data   = "Alerting"
-      summary   = "No ${role} instance has reported metrics for 3 minutes"
-    }
+    rds_cpu = "max by (dimension_DBInstanceIdentifier) (aws_rds_cpuutilization_average)"
+    rds_mem = "min by (dimension_DBInstanceIdentifier) (aws_rds_freeable_memory_average)"
+    rds_sto = "min by (dimension_DBInstanceIdentifier) (aws_rds_free_storage_space_average)"
+    alb_hhc = "min by (dimension_TargetGroup) (aws_applicationelb_healthy_host_count_minimum)"
+    alb_4xx = "sum by (dimension_TargetGroup) (aws_applicationelb_httpcode_target_4_xx_count_sum)"
+    alb_5xx = "sum by (dimension_TargetGroup) (aws_applicationelb_httpcode_target_5_xx_count_sum)"
   }
 
   db_rules = {
@@ -150,10 +63,8 @@ locals {
   }
 
   rule_groups = {
-    ec2       = merge(local.ec2_rules, local.service_rules)
-    instances = local.instance_rules
-    db        = local.db_rules
-    elb       = local.elb_rules
+    db  = local.db_rules
+    elb = local.elb_rules
   }
 }
 
@@ -173,7 +84,7 @@ resource "grafana_rule_group" "this" {
     content {
       name           = rule.key
       condition      = "C"
-      for            = each.key == "instances" ? "1m" : "5m"
+      for            = "5m"
       no_data_state  = rule.value.no_data
       exec_err_state = "Error"
 

@@ -1,37 +1,3 @@
-resource "aws_security_group" "bastion" {
-  name        = "${var.environment}-bastion-sg"
-  description = "SSH access to bastion from admin IP only"
-  vpc_id      = module.network.vpc_id
-
-  ingress {
-    description = "SSH from admin IP"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = [var.admin_cidr]
-  }
-
-  egress {
-    description = "SSH to instances inside the VPC"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = [var.vpc_cidr]
-  }
-
-  egress {
-    description = "Prometheus remote write to Prometheus on ECS"
-    from_port   = 9090
-    to_port     = 9090
-    protocol    = "tcp"
-    cidr_blocks = [var.vpc_cidr]
-  }
-
-  tags = {
-    Name = "${var.environment}-bastion-sg"
-  }
-}
-
 resource "aws_security_group" "app" {
   name        = "${var.environment}-app-sg"
   description = "LLM instances in private subnets"
@@ -282,7 +248,6 @@ resource "aws_security_group" "prometheus" {
     to_port     = 9090
     protocol    = "tcp"
     security_groups = [
-      aws_security_group.bastion.id,
       aws_security_group.open_webui.id,
       aws_security_group.grafana.id,
       aws_security_group.alloy.id,
