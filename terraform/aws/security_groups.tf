@@ -134,15 +134,7 @@ resource "aws_security_group" "web_alb" {
   }
 
   egress {
-    description = "Open WebUI host"
-    from_port   = 8080
-    to_port     = 8080
-    protocol    = "tcp"
-    cidr_blocks = var.public_subnet_cidrs
-  }
-
-  egress {
-    description = "Keycloak in private subnets"
+    description = "Open WebUI and Keycloak in private subnets"
     from_port   = 8080
     to_port     = 8080
     protocol    = "tcp"
