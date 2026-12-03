@@ -65,6 +65,17 @@ module "keycloak_service" {
         { name = "KC_DB_PASSWORD", valueFrom = "${data.aws_secretsmanager_secret.keycloak_db.arn}:password::" },
         { name = "KC_BOOTSTRAP_ADMIN_PASSWORD", valueFrom = aws_ssm_parameter.keycloak_admin_password.arn },
       ]
+      healthCheck = {
+        command     = ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r status <&3 && [[ $status == *' 200 '* ]]"]
+        interval    = 30
+        timeout     = 5
+        retries     = 3
+        startPeriod = 300
+      }
+      restartPolicy = {
+        enabled              = true
+        restartAttemptPeriod = 60
+      }
       logConfiguration = {
         logDriver = "awslogs"
         options = {
