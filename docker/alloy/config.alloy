@@ -62,6 +62,29 @@ prometheus.exporter.cloudwatch "aws" {
       nil_to_zero = true
     }
   }
+
+  discovery {
+    type                        = "ECS/ContainerInsights"
+    regions                     = [sys.env("AWS_REGION")]
+    dimension_name_requirements = ["ClusterName", "ServiceName"]
+    search_tags = {
+      Project = "OCG1-Onboarding",
+    }
+
+    metric {
+      name       = "RunningTaskCount"
+      statistics = ["Minimum"]
+      period     = "1m"
+      length     = "5m"
+    }
+
+    metric {
+      name       = "DesiredTaskCount"
+      statistics = ["Maximum"]
+      period     = "1m"
+      length     = "5m"
+    }
+  }
 }
 
 prometheus.scrape "cloudwatch" {

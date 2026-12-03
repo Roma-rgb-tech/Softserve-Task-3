@@ -1,11 +1,12 @@
 locals {
   promql = {
-    rds_cpu = "max by (dimension_DBInstanceIdentifier) (aws_rds_cpuutilization_average)"
-    rds_mem = "min by (dimension_DBInstanceIdentifier) (aws_rds_freeable_memory_average)"
-    rds_sto = "min by (dimension_DBInstanceIdentifier) (aws_rds_free_storage_space_average)"
-    alb_hhc = "min by (dimension_TargetGroup) (aws_applicationelb_healthy_host_count_minimum)"
-    alb_4xx = "sum by (dimension_TargetGroup) (aws_applicationelb_httpcode_target_4_xx_count_sum)"
-    alb_5xx = "sum by (dimension_TargetGroup) (aws_applicationelb_httpcode_target_5_xx_count_sum)"
+    rds_cpu     = "max by (dimension_DBInstanceIdentifier) (aws_rds_cpuutilization_average)"
+    rds_mem     = "min by (dimension_DBInstanceIdentifier) (aws_rds_freeable_memory_average)"
+    rds_sto     = "min by (dimension_DBInstanceIdentifier) (aws_rds_free_storage_space_average)"
+    alb_hhc     = "min by (dimension_TargetGroup) (aws_applicationelb_healthy_host_count_minimum)"
+    alb_4xx     = "sum by (dimension_TargetGroup) (aws_applicationelb_httpcode_target_4_xx_count_sum)"
+    alb_5xx     = "sum by (dimension_TargetGroup) (aws_applicationelb_httpcode_target_5_xx_count_sum)"
+    ecs_missing = "max by (dimension_ServiceName) (aws_ecs_containerinsights_desired_task_count_maximum) - min by (dimension_ServiceName) (aws_ecs_containerinsights_running_task_count_minimum)"
   }
 
   db_rules = {
@@ -62,9 +63,21 @@ locals {
     }
   }
 
+  ecs_rules = {
+    "llm-test-ecs-high-missing-tasks" = {
+      expr      = local.promql.ecs_missing
+      operator  = "gt"
+      threshold = 0
+      severity  = "high"
+      no_data   = "Alerting"
+      summary   = "{{ $labels.dimension_ServiceName }} is missing {{ $values.A.Value }} of its desired tasks"
+    }
+  }
+
   rule_groups = {
     db  = local.db_rules
     elb = local.elb_rules
+    ecs = local.ecs_rules
   }
 }
 

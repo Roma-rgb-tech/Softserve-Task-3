@@ -1,10 +1,5 @@
 locals {
   community_dashboards = {
-    node-exporter-full = {
-      id       = 1860
-      revision = 46
-      folder   = "infrastructure"
-    }
     aws-rds = {
       id       = 707
       revision = 8
