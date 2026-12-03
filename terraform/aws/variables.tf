@@ -67,12 +67,6 @@ variable "bastion_instance_type" {
   default     = "t3.nano"
 }
 
-variable "app_instance_type" {
-  description = "Instance type for LLM instances in the ASG"
-  type        = string
-  default     = "c7i.large"
-}
-
 variable "db_instance_type" {
   description = "RDS instance class"
   type        = string
@@ -141,12 +135,6 @@ variable "ollama_max_queue" {
   default     = 10
 }
 
-variable "ollama_num_thread" {
-  description = "CPU threads Ollama uses for generation, equal to the vCPU count of the instance type"
-  type        = number
-  default     = 2
-}
-
 variable "keycloak_admin_password" {
   description = "Keycloak bootstrap admin password, kept stable so a restored database still accepts it"
   type        = string
@@ -162,5 +150,41 @@ variable "open_webui_secret_key" {
 variable "image_tag" {
   description = "Container image tag deployed to ECS services"
   type        = string
-  default     = "v0.4.1"
+  default     = "v0.5.0"
+}
+
+variable "ollama_cpu" {
+  description = "CPU units for each Ollama task, 1024 per vCPU"
+  type        = number
+  default     = 2048
+}
+
+variable "ollama_memory" {
+  description = "Memory in MiB for each Ollama task"
+  type        = number
+  default     = 8192
+}
+
+variable "ollama_min_count" {
+  description = "Minimum number of Ollama tasks"
+  type        = number
+  default     = 2
+}
+
+variable "ollama_max_count" {
+  description = "Maximum number of Ollama tasks"
+  type        = number
+  default     = 4
+}
+
+variable "ollama_cpu_target" {
+  description = "Average CPU utilization of Ollama tasks the service keeps"
+  type        = number
+  default     = 70
+}
+
+variable "ollama_requests_target" {
+  description = "Requests per minute per Ollama task the service keeps"
+  type        = number
+  default     = 10
 }

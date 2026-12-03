@@ -38,14 +38,6 @@ resource "aws_security_group" "app" {
   vpc_id      = module.network.vpc_id
 
   ingress {
-    description     = "SSH from bastion only"
-    from_port       = 22
-    to_port         = 22
-    protocol        = "tcp"
-    security_groups = [aws_security_group.bastion.id]
-  }
-
-  ingress {
     description     = "Ollama API from ALB"
     from_port       = 11434
     to_port         = 11434
@@ -71,14 +63,6 @@ resource "aws_security_group" "db" {
   name        = "${var.environment}-db-sg"
   description = "PostgreSQL access from app instances only"
   vpc_id      = module.network.vpc_id
-
-  ingress {
-    description     = "PostgreSQL from app instances"
-    from_port       = 5432
-    to_port         = 5432
-    protocol        = "tcp"
-    security_groups = [aws_security_group.app.id]
-  }
 
   ingress {
     description     = "PostgreSQL from Open WebUI"
@@ -325,7 +309,6 @@ resource "aws_security_group" "prometheus" {
     to_port     = 9090
     protocol    = "tcp"
     security_groups = [
-      aws_security_group.app.id,
       aws_security_group.bastion.id,
       aws_security_group.open_webui.id,
       aws_security_group.monitoring.id,

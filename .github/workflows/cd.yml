@@ -96,7 +96,7 @@ jobs:
           if [ "$ACTION" = "plan" ]; then
             terraform plan -input=false
           else
-            terraform "$ACTION" -auto-approve -input=false
+            terraform "$ACTION" -auto-approve -input=false -parallelism=1
           fi
 
       - name: Wait for Keycloak

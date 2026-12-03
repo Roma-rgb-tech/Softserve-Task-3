@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        template: [ollama, bastion, monitoring, keycloak]
+        template: [bastion, monitoring, keycloak]
 
     steps:
       - name: Checkout code

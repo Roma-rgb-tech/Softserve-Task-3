@@ -15,7 +15,7 @@ output "grafana_admin_password_parameter" {
 }
 
 output "alb_dns_name" {
-  value = module.llm.alb_dns_name
+  value = aws_lb.ollama.dns_name
 }
 
 output "alerts_topic_arn" {

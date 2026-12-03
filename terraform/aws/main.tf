@@ -17,7 +17,7 @@ module "ecs" {
   environment   = var.environment
   vpc_id        = module.network.vpc_id
   services      = ["ollama", "open-webui", "prometheus", "grafana", "keycloak"]
-  exec_services = ["keycloak", "prometheus", "grafana", "open-webui"]
+  exec_services = ["keycloak", "prometheus", "grafana", "open-webui", "ollama"]
 }
 
 module "efs" {
@@ -116,28 +116,6 @@ module "monitoring" {
       }
     ]
   }
-}
-
-module "llm" {
-  source = "./modules/llm"
-
-  environment                 = var.environment
-  vpc_id                      = module.network.vpc_id
-  subnet_ids                  = module.network.private_subnet_ids
-  instance_type               = var.app_instance_type
-  key_name                    = aws_key_pair.main.key_name
-  instance_security_group_ids = [aws_security_group.app.id]
-  alb_security_group_ids      = [aws_security_group.alb.id]
-  user_data = templatefile("${path.module}/templates/ollama.sh.tftpl", {
-    prometheus_host = "prometheus.${module.ecs.namespace_name}"
-    dns_namespace   = module.ecs.namespace_name
-    model           = "qwen2.5:3b"
-    num_parallel    = var.ollama_num_parallel
-    max_queue       = var.ollama_max_queue
-    num_thread      = var.ollama_num_thread
-    asg_name        = "${var.environment}-llm-asg"
-    hook_name       = "ollama-ready"
-  })
 }
 
 module "web_alb" {
