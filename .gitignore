@@ -16,3 +16,6 @@ override.tf.json
 *.log
 terraform/aws/modules/**/.terraform.lock.hcl
 
+lambda/layer/build/
+terraform/aws/build/
+__pycache__/
