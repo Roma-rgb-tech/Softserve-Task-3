@@ -4,7 +4,7 @@ data "aws_iam_policy_document" "alloy_task" {
     sid = "ReadCloudWatch"
     actions = [
       "cloudwatch:GetMetricData",
-      "cloudwatch:GetMetricsStatistics",
+      "cloudwatch:GetMetricStatistics",
       "cloudwatch:ListMetrics",
       "tag:GetResources",
     ]
