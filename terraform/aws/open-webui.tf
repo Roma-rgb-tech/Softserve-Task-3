@@ -163,6 +163,10 @@ module "open_webui_service" {
         { name = "OTEL_METRICS_OTLP_SPAN_EXPORTER", value = "http" },
         { name = "OTEL_METRICS_EXPORTER_OTLP_ENDPOINT", value = "http://prometheus.${module.ecs.namespace_name}:9090/api/v1/otlp/v1/metrics" },
         { name = "OTEL_RESOURCE_ATTRIBUTES", value = "role=open-webui" },
+        { name = "DATABASE_POOL_SIZE", value = "5" },
+        { name = "DATABASE_POOL_MAX_OVERFLOW", value = "10" },
+        { name = "DATABASE_POOL_TIMEOUT", value = "30" },
+        { name = "DATABASE_POOL_RECYCLE", value = "1800" },
       ]
       secrets = [
         { name = "DATABASE_URL", valueFrom = aws_ssm_parameter.open_webui_database_url.arn },

@@ -46,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [ollama, open-webui, prometheus, grafana, keycloak]
+        image: [ollama, open-webui, prometheus, grafana, keycloak, alloy]
 
     steps:
       - name: Checkout code

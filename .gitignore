@@ -15,4 +15,4 @@ override.tf.json
 *.pub
 *.log
 terraform/aws/modules/**/.terraform.lock.hcl
-packer/**/manifest.json
+

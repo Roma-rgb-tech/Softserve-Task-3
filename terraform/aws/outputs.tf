@@ -1,11 +1,3 @@
-output "bastion_public_ip" {
-  value = module.bastion.public_ip
-}
-
-output "monitoring_public_ip" {
-  value = module.monitoring.public_ip
-}
-
 output "grafana_url" {
   value = module.web_alb.urls["grafana"]
 }
