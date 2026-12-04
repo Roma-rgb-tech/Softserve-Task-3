@@ -125,6 +125,14 @@ resource "aws_security_group" "web_alb" {
     cidr_blocks = var.vpn_cidrs
   }
 
+  ingress {
+    description = "HTTPS from the page checker through the NAT gateway"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = [for ip in module.network.nat_public_ips : "${ip}/32"]
+  }
+
   egress {
     description = "Grafana tasks in private subnets"
     from_port   = 3000
