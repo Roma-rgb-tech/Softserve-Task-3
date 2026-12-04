@@ -141,7 +141,7 @@ variable "ollama_memory" {
 variable "ollama_min_count" {
   description = "Minimum number of Ollama tasks"
   type        = number
-  default     = 2
+  default     = 1
 }
 
 variable "ollama_max_count" {

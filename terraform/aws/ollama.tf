@@ -59,7 +59,7 @@ module "ollama_service" {
   health_check_grace_period_seconds  = 600
   capacity_provider                  = "FARGATE_SPOT"
   deployment_minimum_healthy_percent = 50
-  deployment_maximum_percent         = 100
+  deployment_maximum_percent         = 200
 
   load_balancer = {
     target_group_arn = aws_lb_target_group.ollama.arn
