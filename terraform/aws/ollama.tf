@@ -44,19 +44,22 @@ resource "aws_lb_listener" "ollama" {
 module "ollama_service" {
   source = "./modules/ecs_service"
 
-  environment                       = var.environment
-  name                              = "ollama"
-  cluster_name                      = module.ecs.cluster_name
-  namespace_id                      = module.ecs.namespace_id
-  cpu                               = var.ollama_cpu
-  memory                            = var.ollama_memory
-  desired_count                     = var.ollama_min_count
-  execution_role_arn                = module.ecs.execution_role_arns["ollama"]
-  task_role_arn                     = module.ecs.task_role_arns["ollama"]
-  subnet_ids                        = module.network.private_subnet_ids
-  security_group_ids                = [aws_security_group.app.id]
-  enable_execute_command            = true
-  health_check_grace_period_seconds = 600
+  environment                        = var.environment
+  name                               = "ollama"
+  cluster_name                       = module.ecs.cluster_name
+  namespace_id                       = module.ecs.namespace_id
+  cpu                                = var.ollama_cpu
+  memory                             = var.ollama_memory
+  desired_count                      = var.ollama_min_count
+  execution_role_arn                 = module.ecs.execution_role_arns["ollama"]
+  task_role_arn                      = module.ecs.task_role_arns["ollama"]
+  subnet_ids                         = module.network.private_subnet_ids
+  security_group_ids                 = [aws_security_group.app.id]
+  enable_execute_command             = true
+  health_check_grace_period_seconds  = 600
+  capacity_provider                  = "FARGATE_SPOT"
+  deployment_minimum_healthy_percent = 50
+  deployment_maximum_percent         = 100
 
   load_balancer = {
     target_group_arn = aws_lb_target_group.ollama.arn

@@ -147,7 +147,7 @@ variable "ollama_min_count" {
 variable "ollama_max_count" {
   description = "Maximum number of Ollama tasks"
   type        = number
-  default     = 4
+  default     = 2
 }
 
 variable "ollama_cpu_target" {
