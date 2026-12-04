@@ -101,3 +101,14 @@ variable "deployment_maximum_percent" {
   type        = number
   default     = 200
 }
+
+variable "capacity_provider" {
+  description = "Fargate capacity provider for the tasks, FARGATE or FARGATE_SPOT"
+  type        = string
+  default     = "FARGATE"
+
+  validation {
+    condition     = contains(["FARGATE", "FARGATE_SPOT"], var.capacity_provider)
+    error_message = "capacity_provider must be FARGATE or FARGATE_SPOT."
+  }
+}

@@ -48,6 +48,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build requests layer
+        run: bash ../../lambda/layer/build.sh
+
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v4
         with:

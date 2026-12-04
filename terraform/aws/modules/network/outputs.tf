@@ -13,3 +13,7 @@ output "private_subnet_ids" {
 output "db_subnet_ids" {
   value = aws_subnet.db[*].id
 }
+
+output "nat_public_ips" {
+  value = aws_eip.nat[*].public_ip
+}

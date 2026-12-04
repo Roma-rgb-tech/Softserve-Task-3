@@ -21,18 +21,20 @@ resource "aws_iam_role_policy" "keycloak_execution" {
 module "keycloak_service" {
   source = "./modules/ecs_service"
 
-  environment                       = var.environment
-  name                              = "keycloak"
-  cluster_name                      = module.ecs.cluster_name
-  namespace_id                      = module.ecs.namespace_id
-  cpu                               = 1024
-  memory                            = 2048
-  execution_role_arn                = module.ecs.execution_role_arns["keycloak"]
-  task_role_arn                     = module.ecs.task_role_arns["keycloak"]
-  subnet_ids                        = module.network.private_subnet_ids
-  security_group_ids                = [aws_security_group.keycloak.id]
-  health_check_grace_period_seconds = 300
-  enable_execute_command            = true
+  environment                        = var.environment
+  name                               = "keycloak"
+  cluster_name                       = module.ecs.cluster_name
+  namespace_id                       = module.ecs.namespace_id
+  cpu                                = 1024
+  memory                             = 2048
+  execution_role_arn                 = module.ecs.execution_role_arns["keycloak"]
+  task_role_arn                      = module.ecs.task_role_arns["keycloak"]
+  subnet_ids                         = module.network.private_subnet_ids
+  security_group_ids                 = [aws_security_group.keycloak.id]
+  health_check_grace_period_seconds  = 300
+  enable_execute_command             = true
+  deployment_minimum_healthy_percent = 0
+  deployment_maximum_percent         = 100
 
   load_balancer = {
     target_group_arn = module.web_alb.target_group_arns["keycloak"]

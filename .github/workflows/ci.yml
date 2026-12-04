@@ -5,6 +5,7 @@ on:
     paths:
       - "**.tf"
       - "**.tfvars"
+      - "lambda/**"
       - ".github/workflows/**"
 
 permissions:
@@ -38,6 +39,14 @@ jobs:
 
       - name: Run tfsec
         uses: aquasecurity/tfsec-action@v1.0.3
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build requests layer
+        run: bash lambda/layer/build.sh
 
       - name: Configure AWS Credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v6
