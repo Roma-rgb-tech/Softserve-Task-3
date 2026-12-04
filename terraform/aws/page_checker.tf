@@ -4,6 +4,7 @@ module "page_checker" {
   name                 = "${lower(var.environment)}-page-checker"
   vpc_id               = module.network.vpc_id
   subnet_ids           = module.network.private_subnet_ids
+  alert_email          = var.alert_email
   layer_source_dir     = "${path.module}/../../lambda/layer/build"
   function_source_file = "${path.module}/../../lambda/page_checker/handler.py"
 
