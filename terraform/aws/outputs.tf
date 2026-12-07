@@ -53,3 +53,7 @@ output "prometheus_private_url" {
 output "slack_webhook_parameter" {
   value = aws_ssm_parameter.slack_webhook_url.name
 }
+
+output "page_checker_function_name" {
+  value = module.page_checker.function_name
+}

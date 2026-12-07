@@ -34,6 +34,7 @@ locals {
           fieldConfig = {
             defaults = {
               unit       = "none"
+              noValue    = "0"
               thresholds = { mode = "absolute", steps = [{ color = "red", value = null }, { color = "green", value = 1 }] }
             }
             overrides = []

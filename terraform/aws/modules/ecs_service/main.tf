@@ -57,7 +57,7 @@ resource "aws_ecs_service" "this" {
   enable_execute_command             = var.enable_execute_command
 
   capacity_provider_strategy {
-    capacity_provider = "FARGATE"
+    capacity_provider = var.capacity_provider
     weight            = 1
   }
 
