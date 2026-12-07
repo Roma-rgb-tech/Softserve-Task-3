@@ -46,27 +46,6 @@ variable "enable_nat_gateway" {
   default     = true
 }
 
-variable "admin_cidr" {
-  description = "Admin IP allowed to SSH into the bastion, in x.x.x.x/32 format"
-  type        = string
-
-  validation {
-    condition     = can(cidrhost(var.admin_cidr, 0)) && endswith(var.admin_cidr, "/32")
-    error_message = "admin_cidr must be a single IP in /32 format."
-  }
-}
-
-variable "ssh_public_key" {
-  description = "Public SSH key for the bastion and private instances"
-  type        = string
-}
-
-variable "bastion_instance_type" {
-  description = "Instance type for the bastion host"
-  type        = string
-  default     = "t3.nano"
-}
-
 variable "db_instance_type" {
   description = "RDS instance class"
   type        = string
@@ -77,12 +56,6 @@ variable "db_instance_class" {
   description = "RDS isntance type"
   type        = string
   default     = "db.t3.micro"
-}
-
-variable "monitoring_instance_type" {
-  description = "Instance type for the monitoring host"
-  type        = string
-  default     = "t3.small"
 }
 
 variable "alert_email" {
@@ -150,7 +123,7 @@ variable "open_webui_secret_key" {
 variable "image_tag" {
   description = "Container image tag deployed to ECS services"
   type        = string
-  default     = "v0.5.0"
+  default     = "v0.6.0"
 }
 
 variable "ollama_cpu" {

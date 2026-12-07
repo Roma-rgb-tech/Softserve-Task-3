@@ -1,5 +1,5 @@
 locals {
-  ecr_repositories = toset(["ollama", "open-webui", "prometheus", "grafana", "keycloak"])
+  ecr_repositories = toset(["ollama", "open-webui", "prometheus", "grafana", "keycloak", "alloy"])
 }
 
 data "aws_caller_identity" "current" {}

@@ -8,7 +8,7 @@ module "network" {
   db_subnet_cidrs      = var.db_subnet_cidrs
   availability_zones   = var.availability_zones
   enable_nat_gateway   = var.enable_nat_gateway
-  db_client_cidrs      = concat(var.private_subnet_cidrs, [var.public_subnet_cidrs[0]])
+  db_client_cidrs      = var.private_subnet_cidrs
 }
 
 module "ecs" {
@@ -16,7 +16,7 @@ module "ecs" {
 
   environment   = var.environment
   vpc_id        = module.network.vpc_id
-  services      = ["ollama", "open-webui", "prometheus", "grafana", "keycloak"]
+  services      = ["ollama", "open-webui", "prometheus", "grafana", "keycloak", "alloy"]
   exec_services = ["keycloak", "prometheus", "grafana", "open-webui", "ollama"]
 }
 
@@ -34,11 +34,6 @@ module "efs" {
   }
 }
 
-resource "aws_key_pair" "main" {
-  key_name   = "${var.environment}-key"
-  public_key = var.ssh_public_key
-}
-
 module "database" {
   source = "./modules/database"
 
@@ -46,76 +41,6 @@ module "database" {
   subnet_ids         = module.network.db_subnet_ids
   security_group_ids = [aws_security_group.db.id]
   instance_class     = var.db_instance_class
-}
-
-module "bastion" {
-  source = "./modules/ec2"
-
-  name               = "bastion"
-  environment        = var.environment
-  instance_type      = var.bastion_instance_type
-  subnet_id          = module.network.public_subnet_ids[0]
-  security_group_ids = [aws_security_group.bastion.id]
-  key_name           = aws_key_pair.main.key_name
-  root_volume_size   = 8
-  user_data = templatefile("${path.module}/templates/alloy.sh.tftpl", {
-    prometheus_host = "prometheus.${module.ecs.namespace_name}"
-    dns_namespace   = module.ecs.namespace_name
-  })
-}
-
-#tfsec:ignore:aws-iam-no-policy-wildcards
-module "monitoring" {
-  source = "./modules/ec2"
-
-  name               = "monitoring"
-  environment        = var.environment
-  instance_type      = var.monitoring_instance_type
-  subnet_id          = module.network.public_subnet_ids[1]
-  security_group_ids = [aws_security_group.monitoring.id]
-  key_name           = aws_key_pair.main.key_name
-  user_data = templatefile("${path.module}/templates/monitoring.sh.tftpl", {
-    region          = var.aws_region
-    environment     = var.environment
-    prometheus_host = "prometheus.${module.ecs.namespace_name}"
-    dns_namespace   = module.ecs.namespace_name
-  })
-
-  policies = {
-    cloudwatch-read = [
-      {
-        Sid    = "CloudWatchRead"
-        Effect = "Allow"
-        Action = [
-          "cloudwatch:DescribeAlarmsForMetric",
-          "cloudwatch:DescribeAlarmHistory",
-          "cloudwatch:DescribeAlarms",
-          "cloudwatch:ListMetrics",
-          "cloudwatch:GetMetricData",
-          "cloudwatch:GetMetricStatistics",
-          "cloudwatch:GetInsightRuleReport",
-          "ec2:DescribeTags",
-          "ec2:DescribeInstances",
-          "ec2:DescribeRegions",
-          "tag:GetResources"
-        ]
-        Resource = "*"
-      }
-    ]
-    cloudwatch-publish = [
-      {
-        Sid      = "PublishLlmScalingMetrics"
-        Effect   = "Allow"
-        Action   = "cloudwatch:PutMetricData"
-        Resource = "*"
-        Condition = {
-          StringEquals = {
-            "cloudwatch:namespace" = "LLM"
-          }
-        }
-      }
-    ]
-  }
 }
 
 module "web_alb" {
