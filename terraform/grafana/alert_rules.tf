@@ -1,76 +1,80 @@
 locals {
-  promql = {
-    rds_cpu     = "max by (dimension_DBInstanceIdentifier) (aws_rds_cpuutilization_average)"
-    rds_mem     = "min by (dimension_DBInstanceIdentifier) (aws_rds_freeable_memory_average)"
-    rds_sto     = "min by (dimension_DBInstanceIdentifier) (aws_rds_free_storage_space_average)"
-    alb_hhc     = "min by (dimension_TargetGroup) (aws_applicationelb_healthy_host_count_minimum)"
-    alb_4xx     = "sum by (dimension_TargetGroup) (aws_applicationelb_httpcode_target_4_xx_count_sum)"
-    alb_5xx     = "sum by (dimension_TargetGroup) (aws_applicationelb_httpcode_target_5_xx_count_sum)"
-    ecs_missing = "max by (dimension_ServiceName) (aws_ecs_containerinsights_desired_task_count_maximum) - min by (dimension_ServiceName) (aws_ecs_containerinsights_running_task_count_minimum)"
-  }
+  rds_dimensions = { DBInstanceIdentifier = "*" }
+  alb_dimensions = { LoadBalancer = "*", TargetGroup = "*" }
+  ecs_dimensions = { ClusterName = "*", ServiceName = "*" }
 
   db_rules = {
     "llm-test-db-high-cpu" = {
-      expr      = local.promql.rds_cpu
-      operator  = "gt"
-      threshold = 80
-      severity  = "high"
-      no_data   = "NoData"
-      summary   = "RDS {{ $labels.dimension_DBInstanceIdentifier }} CPU is {{ humanize $values.A.Value }}%"
+      queries    = { A = { namespace = "AWS/RDS", metric = "CPUUtilization", statistic = "Maximum", dimensions = local.rds_dimensions, period = 60 } }
+      expression = "$A"
+      operator   = "gt"
+      threshold  = 80
+      severity   = "high"
+      no_data    = "NoData"
+      summary    = "RDS {{ $labels.DBInstanceIdentifier }} CPU is {{ humanize $values.R.Value }}%"
     }
     "llm-test-db-high-memory" = {
-      expr      = local.promql.rds_mem
-      operator  = "lt"
-      threshold = 26214400
-      severity  = "high"
-      no_data   = "NoData"
-      summary   = "RDS {{ $labels.dimension_DBInstanceIdentifier }} freeable memory is {{ humanize1024 $values.A.Value }}B"
+      queries    = { A = { namespace = "AWS/RDS", metric = "FreeableMemory", statistic = "Minimum", dimensions = local.rds_dimensions, period = 60 } }
+      expression = "$A"
+      operator   = "lt"
+      threshold  = 26214400
+      severity   = "high"
+      no_data    = "NoData"
+      summary    = "RDS {{ $labels.DBInstanceIdentifier }} freeable memory is {{ humanize1024 $values.R.Value }}B"
     }
     "llm-test-db-high-storage" = {
-      expr      = local.promql.rds_sto
-      operator  = "lt"
-      threshold = 2147483648
-      severity  = "high"
-      no_data   = "NoData"
-      summary   = "RDS {{ $labels.dimension_DBInstanceIdentifier }} free storage is {{ humanize1024 $values.A.Value }}B"
+      queries    = { A = { namespace = "AWS/RDS", metric = "FreeStorageSpace", statistic = "Minimum", dimensions = local.rds_dimensions, period = 60 } }
+      expression = "$A"
+      operator   = "lt"
+      threshold  = 2147483648
+      severity   = "high"
+      no_data    = "NoData"
+      summary    = "RDS {{ $labels.DBInstanceIdentifier }} free storage is {{ humanize1024 $values.R.Value }}B"
     }
   }
 
   elb_rules = {
     "llm-test-elb-high-host-count" = {
-      expr      = local.promql.alb_hhc
-      operator  = "lt"
-      threshold = 1
-      severity  = "high"
-      no_data   = "Alerting"
-      summary   = "Healthy hosts in {{ $labels.dimension_TargetGroup }}: {{ $values.A.Value }}"
+      queries    = { A = { namespace = "AWS/ApplicationELB", metric = "HealthyHostCount", statistic = "Minimum", dimensions = local.alb_dimensions, period = 60 } }
+      expression = "$A"
+      operator   = "lt"
+      threshold  = 1
+      severity   = "high"
+      no_data    = "Alerting"
+      summary    = "Healthy hosts in {{ $labels.TargetGroup }}: {{ $values.R.Value }}"
     }
     "llm-test-elb-medium-4XX-errors" = {
-      expr      = local.promql.alb_4xx
-      operator  = "gt"
-      threshold = 50
-      severity  = "medium"
-      no_data   = "OK"
-      summary   = "{{ $values.A.Value }} target 4XX responses in 5m on {{ $labels.dimension_TargetGroup }}"
+      queries    = { A = { namespace = "AWS/ApplicationELB", metric = "HTTPCode_Target_4XX_Count", statistic = "Sum", dimensions = local.alb_dimensions, period = 300 } }
+      expression = "$A"
+      operator   = "gt"
+      threshold  = 50
+      severity   = "medium"
+      no_data    = "OK"
+      summary    = "{{ $values.R.Value }} target 4XX responses in 5m on {{ $labels.TargetGroup }}"
     }
     "llm-test-elb-medium-5XX-errors" = {
-      expr      = local.promql.alb_5xx
-      operator  = "gt"
-      threshold = 10
-      severity  = "medium"
-      no_data   = "OK"
-      summary   = "{{ $values.A.Value }} target 5XX responses in 5m on {{ $labels.dimension_TargetGroup }}"
+      queries    = { A = { namespace = "AWS/ApplicationELB", metric = "HTTPCode_Target_5XX_Count", statistic = "Sum", dimensions = local.alb_dimensions, period = 300 } }
+      expression = "$A"
+      operator   = "gt"
+      threshold  = 10
+      severity   = "medium"
+      no_data    = "OK"
+      summary    = "{{ $values.R.Value }} target 5XX responses in 5m on {{ $labels.TargetGroup }}"
     }
   }
 
   ecs_rules = {
     "llm-test-ecs-high-missing-tasks" = {
-      expr      = local.promql.ecs_missing
-      operator  = "gt"
-      threshold = 0
-      severity  = "high"
-      no_data   = "Alerting"
-      summary   = "{{ $labels.dimension_ServiceName }} is missing {{ $values.A.Value }} of its desired tasks"
+      queries = {
+        A = { namespace = "ECS/ContainerInsights", metric = "DesiredTaskCount", statistic = "Maximum", dimensions = local.ecs_dimensions, period = 60 }
+        B = { namespace = "ECS/ContainerInsights", metric = "RunningTaskCount", statistic = "Minimum", dimensions = local.ecs_dimensions, period = 60 }
+      }
+      expression = "$A - $B"
+      operator   = "gt"
+      threshold  = 0
+      severity   = "high"
+      no_data    = "Alerting"
+      summary    = "{{ $labels.ServiceName }} is missing {{ $values.R.Value }} of its desired tasks"
     }
   }
 
@@ -109,19 +113,60 @@ resource "grafana_rule_group" "this" {
         summary = rule.value.summary
       }
 
+      dynamic "data" {
+        for_each = rule.value.queries
+
+        content {
+          ref_id         = data.key
+          datasource_uid = grafana_data_source.cloudwatch.uid
+
+          relative_time_range {
+            from = 900
+            to   = 0
+          }
+
+          model = jsonencode(merge(local.cloudwatch_query, {
+            refId      = data.key
+            namespace  = data.value.namespace
+            metricName = data.value.metric
+            statistic  = data.value.statistic
+            dimensions = data.value.dimensions
+            period     = tostring(data.value.period)
+          }))
+        }
+      }
+
       data {
-        ref_id         = "A"
-        datasource_uid = grafana_data_source.prometheus.uid
+        ref_id         = "M"
+        datasource_uid = "__expr__"
 
         relative_time_range {
-          from = 600
+          from = 0
           to   = 0
         }
 
         model = jsonencode({
-          refId   = "A"
-          expr    = rule.value.expr
-          instant = true
+          refId      = "M"
+          type       = "math"
+          expression = rule.value.expression
+        })
+      }
+
+      data {
+        ref_id         = "R"
+        datasource_uid = "__expr__"
+
+        relative_time_range {
+          from = 0
+          to   = 0
+        }
+
+        model = jsonencode({
+          refId      = "R"
+          type       = "reduce"
+          expression = "M"
+          reducer    = "last"
+          settings   = { mode = "dropNN" }
         })
       }
 
@@ -137,7 +182,7 @@ resource "grafana_rule_group" "this" {
         model = jsonencode({
           refId      = "C"
           type       = "threshold"
-          expression = "A"
+          expression = "R"
           conditions = [{
             evaluator = {
               type   = rule.value.operator
