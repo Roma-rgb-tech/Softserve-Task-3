@@ -1,19 +1,20 @@
 resource "aws_cloudwatch_metric_alarm" "site_down" {
-  for_each            = var.sites
-  alarm_name          = "${var.name}-${each.key}-down"
-  alarm_description   = "Availability of ${each.value}: ALARM after 3 failed checks in a row, OK when it returns HTTP 200 again"
-  namespace           = "PageChecker"
-  metric_name         = "SiteAvailable"
-  dimensions          = { Url = each.value }
-  statistic           = "Minimum"
-  period              = 300
-  evaluation_periods  = 3
-  datapoints_to_alarm = 3
-  threshold           = 1
-  comparison_operator = "LessThanThreshold"
-  treat_missing_data  = "missing"
-  alarm_actions       = [aws_sns_topic.alerts.arn]
-  ok_actions          = [aws_sns_topic.alerts.arn]
+  for_each                  = var.sites
+  alarm_name                = "${var.name}-${each.key}-down"
+  alarm_description         = "Availability of ${each.value}: ALARM after 3 failed checks in a row, INSUFFICIENT_DATA when checks stop reporting, OK when it returns HTTP 200 again"
+  namespace                 = "PageChecker"
+  metric_name               = "SiteAvailable"
+  dimensions                = { Url = each.value }
+  statistic                 = "Minimum"
+  period                    = 300
+  evaluation_periods        = 3
+  datapoints_to_alarm       = 3
+  threshold                 = 1
+  comparison_operator       = "LessThanThreshold"
+  treat_missing_data        = "missing"
+  alarm_actions             = [aws_sns_topic.alerts.arn]
+  ok_actions                = [aws_sns_topic.alerts.arn]
+  insufficient_data_actions = [aws_sns_topic.alerts.arn]
 }
 
 resource "aws_cloudwatch_metric_alarm" "site_still_down" {
