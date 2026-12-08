@@ -250,7 +250,6 @@ resource "aws_security_group" "prometheus" {
     security_groups = [
       aws_security_group.open_webui.id,
       aws_security_group.grafana.id,
-      aws_security_group.alloy.id,
     ]
   }
 
@@ -284,24 +283,5 @@ resource "aws_security_group" "grafana" {
 
   tags = {
     Name = "${var.environment}-grafana-sg"
-  }
-}
-
-resource "aws_security_group" "alloy" {
-  name        = "${var.environment}-alloy-sg"
-  description = "Alloy CloudWatch exporter tasks on Fargate"
-  vpc_id      = module.network.vpc_id
-
-  egress {
-    description = "Outbound for CloudWatch APIs, Prometheus and image pulls"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    #tfsec:ignore:aws-ec2-no-public-egress-sgr
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = {
-    Name = "${var.environment}-alloy-sg"
   }
 }
