@@ -6,7 +6,7 @@ resource "aws_cloudwatch_metric_alarm" "site_down" {
   metric_name               = "SiteAvailable"
   dimensions                = { Url = each.value }
   statistic                 = "Minimum"
-  period                    = 300
+  period                    = 60
   evaluation_periods        = 3
   datapoints_to_alarm       = 3
   threshold                 = 1
