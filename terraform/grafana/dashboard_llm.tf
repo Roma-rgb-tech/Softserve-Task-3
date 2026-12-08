@@ -1,6 +1,9 @@
 locals {
-  llm_alb_dimensions = { LoadBalancer = "*" }
-  llm_ecs_dimensions = { ClusterName = "*", ServiceName = "ollama" }
+  llm_alb_dimensions  = { LoadBalancer = "*" }
+  llm_tg_dimensions   = { LoadBalancer = "*", TargetGroup = "*" }
+  llm_ecs_dimensions  = { ClusterName = "*", ServiceName = "ollama" }
+  llm_tg_search       = "{AWS/ApplicationELB,LoadBalancer,TargetGroup}"
+  llm_cloudwatch_math = merge(local.cloudwatch_query, { metricEditorMode = 1 })
 
   llm_owui_requests = "{__name__=~\"http_server_requests(_total)?\", role=\"open-webui\"}"
   llm_owui_duration = "{__name__=~\"http_server_duration(_milliseconds)?_bucket\", role=\"open-webui\"}"
@@ -19,7 +22,7 @@ locals {
       unit   = "none"
       calc   = "lastNotNull"
       steps  = [{ color = "red", value = null }, { color = "orange", value = 1 }, { color = "green", value = 2 }]
-      target = { refId = "A", datasource = local.datasources.prometheus, instant = true, expr = "min(aws_applicationelb_healthy_host_count_minimum)" }
+      target = merge(local.llm_cloudwatch_math, { refId = "A", expression = "MIN(SEARCH('${local.llm_tg_search} MetricName=\"HealthyHostCount\"', 'Minimum', 60))" })
     },
     {
       title  = "LLM requests"
@@ -87,19 +90,16 @@ locals {
       title = "ALB target errors"
       unit  = "none"
       targets = [
-        { refId = "A", datasource = local.datasources.prometheus, expr = "sum(aws_applicationelb_httpcode_target_4_xx_count_sum)", legendFormat = "4XX" },
-        { refId = "B", datasource = local.datasources.prometheus, expr = "sum(aws_applicationelb_httpcode_target_5_xx_count_sum)", legendFormat = "5XX" },
+        merge(local.llm_cloudwatch_math, { refId = "A", expression = "SUM(SEARCH('${local.llm_tg_search} MetricName=\"HTTPCode_Target_4XX_Count\"', 'Sum', 300))", label = "4XX" }),
+        merge(local.llm_cloudwatch_math, { refId = "B", expression = "SUM(SEARCH('${local.llm_tg_search} MetricName=\"HTTPCode_Target_5XX_Count\"', 'Sum', 300))", label = "5XX" }),
       ]
     },
     {
       title = "ALB healthy hosts"
       unit  = "none"
-      targets = [{
-        refId        = "A"
-        datasource   = local.datasources.prometheus
-        expr         = "min by (dimension_TargetGroup) (aws_applicationelb_healthy_host_count_minimum)"
-        legendFormat = "{{dimension_TargetGroup}}"
-      }]
+      targets = [
+        merge(local.cloudwatch_query, { refId = "A", namespace = "AWS/ApplicationELB", metricName = "HealthyHostCount", statistic = "Minimum", dimensions = local.llm_tg_dimensions, label = "$${PROP('Dim.TargetGroup')}" }),
+      ]
     },
     {
       title = "Chat requests (Open WebUI)"
