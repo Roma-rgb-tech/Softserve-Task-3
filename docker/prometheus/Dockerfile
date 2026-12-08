@@ -8,7 +8,6 @@ CMD [ \
   "--config.file=/etc/prometheus/prometheus.yml", \
   "--storage.tsdb.path=/prometheus", \
   "--storage.tsdb.retention.time=15d", \
-  "--web.enable-remote-write-receiver", \
   "--web.enable-otlp-receiver" \
 ]
 
