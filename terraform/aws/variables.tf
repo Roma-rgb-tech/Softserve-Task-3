@@ -123,7 +123,7 @@ variable "open_webui_secret_key" {
 variable "image_tag" {
   description = "Container image tag deployed to ECS services"
   type        = string
-  default     = "v0.6.0"
+  default     = "v0.7.0"
 }
 
 variable "ollama_cpu" {
