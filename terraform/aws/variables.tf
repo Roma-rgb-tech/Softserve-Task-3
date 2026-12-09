@@ -135,7 +135,7 @@ variable "ollama_cpu" {
 variable "ollama_memory" {
   description = "Memory in MiB for each Ollama task"
   type        = number
-  default     = 8192
+  default     = 4096
 }
 
 variable "ollama_min_count" {

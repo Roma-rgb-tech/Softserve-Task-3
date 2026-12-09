@@ -34,8 +34,8 @@ module "prometheus_service" {
   name                               = "prometheus"
   cluster_name                       = module.ecs.cluster_name
   namespace_id                       = module.ecs.namespace_id
-  cpu                                = 512
-  memory                             = 1024
+  cpu                                = 256
+  memory                             = 512
   execution_role_arn                 = module.ecs.execution_role_arns["prometheus"]
   task_role_arn                      = module.ecs.task_role_arns["prometheus"]
   subnet_ids                         = module.network.private_subnet_ids
