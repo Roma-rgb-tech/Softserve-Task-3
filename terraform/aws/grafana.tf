@@ -91,7 +91,7 @@ module "grafana_service" {
   name                               = "grafana"
   cluster_name                       = module.ecs.cluster_name
   namespace_id                       = module.ecs.namespace_id
-  cpu                                = 512
+  cpu                                = 256
   memory                             = 1024
   execution_role_arn                 = module.ecs.execution_role_arns["grafana"]
   task_role_arn                      = module.ecs.task_role_arns["grafana"]

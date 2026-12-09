@@ -31,7 +31,7 @@ variable "sites" {
 variable "check_rate" {
   description = "How often each endpoint is checked"
   type        = string
-  default     = "rate(5 minutes)"
+  default     = "rate(1 minute)"
 }
 
 variable "log_retention_days" {

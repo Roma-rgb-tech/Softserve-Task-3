@@ -123,7 +123,7 @@ variable "open_webui_secret_key" {
 variable "image_tag" {
   description = "Container image tag deployed to ECS services"
   type        = string
-  default     = "v0.6.0"
+  default     = "v0.7.0"
 }
 
 variable "ollama_cpu" {
@@ -135,7 +135,7 @@ variable "ollama_cpu" {
 variable "ollama_memory" {
   description = "Memory in MiB for each Ollama task"
   type        = number
-  default     = 8192
+  default     = 4096
 }
 
 variable "ollama_min_count" {

@@ -25,8 +25,8 @@ module "keycloak_service" {
   name                               = "keycloak"
   cluster_name                       = module.ecs.cluster_name
   namespace_id                       = module.ecs.namespace_id
-  cpu                                = 1024
-  memory                             = 2048
+  cpu                                = 512
+  memory                             = 1024
   execution_role_arn                 = module.ecs.execution_role_arns["keycloak"]
   task_role_arn                      = module.ecs.task_role_arns["keycloak"]
   subnet_ids                         = module.network.private_subnet_ids

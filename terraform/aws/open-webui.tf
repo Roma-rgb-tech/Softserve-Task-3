@@ -75,8 +75,8 @@ module "open_webui_service" {
   name                               = "open-webui"
   cluster_name                       = module.ecs.cluster_name
   namespace_id                       = module.ecs.namespace_id
-  cpu                                = 1024
-  memory                             = 2048
+  cpu                                = 512
+  memory                             = 1024
   execution_role_arn                 = module.ecs.execution_role_arns["open-webui"]
   task_role_arn                      = module.ecs.task_role_arns["open-webui"]
   subnet_ids                         = module.network.private_subnet_ids

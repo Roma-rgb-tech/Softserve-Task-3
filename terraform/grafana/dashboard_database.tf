@@ -1,25 +1,25 @@
 locals {
   database_dimensions = { DBInstanceIdentifier = "*" }
-  database_legend     = "{{dimension_DBInstanceIdentifier}}"
+  database_label      = "$${PROP('Dim.DBInstanceIdentifier')}"
 
   database_stats = [
     {
       title  = "CPU"
       unit   = "percent"
       steps  = [{ color = "green", value = null }, { color = "orange", value = 70 }, { color = "red", value = 80 }]
-      target = { refId = "A", datasource = local.datasources.prometheus, instant = true, expr = "max(aws_rds_cpuutilization_average)" }
+      target = merge(local.cloudwatch_query, { refId = "A", namespace = "AWS/RDS", metricName = "CPUUtilization", statistic = "Maximum", dimensions = local.database_dimensions })
     },
     {
       title  = "Freeable memory"
       unit   = "bytes"
       steps  = [{ color = "red", value = null }, { color = "orange", value = 26214400 }, { color = "green", value = 104857600 }]
-      target = { refId = "A", datasource = local.datasources.prometheus, instant = true, expr = "min(aws_rds_freeable_memory_average)" }
+      target = merge(local.cloudwatch_query, { refId = "A", namespace = "AWS/RDS", metricName = "FreeableMemory", statistic = "Minimum", dimensions = local.database_dimensions })
     },
     {
       title  = "Free storage"
       unit   = "bytes"
       steps  = [{ color = "red", value = null }, { color = "orange", value = 2147483648 }, { color = "green", value = 5368709120 }]
-      target = { refId = "A", datasource = local.datasources.prometheus, instant = true, expr = "min(aws_rds_free_storage_space_average)" }
+      target = merge(local.cloudwatch_query, { refId = "A", namespace = "AWS/RDS", metricName = "FreeStorageSpace", statistic = "Minimum", dimensions = local.database_dimensions })
     },
     {
       title  = "Connections"
@@ -31,19 +31,25 @@ locals {
 
   database_timeseries = [
     {
-      title   = "CPU utilization"
-      unit    = "percent"
-      targets = [{ refId = "A", datasource = local.datasources.prometheus, expr = "aws_rds_cpuutilization_average", legendFormat = local.database_legend }]
+      title = "CPU utilization"
+      unit  = "percent"
+      targets = [
+        merge(local.cloudwatch_query, { refId = "A", namespace = "AWS/RDS", metricName = "CPUUtilization", statistic = "Average", dimensions = local.database_dimensions, label = local.database_label }),
+      ]
     },
     {
-      title   = "Freeable memory"
-      unit    = "bytes"
-      targets = [{ refId = "A", datasource = local.datasources.prometheus, expr = "aws_rds_freeable_memory_average", legendFormat = local.database_legend }]
+      title = "Freeable memory"
+      unit  = "bytes"
+      targets = [
+        merge(local.cloudwatch_query, { refId = "A", namespace = "AWS/RDS", metricName = "FreeableMemory", statistic = "Average", dimensions = local.database_dimensions, label = local.database_label }),
+      ]
     },
     {
-      title   = "Free storage space"
-      unit    = "bytes"
-      targets = [{ refId = "A", datasource = local.datasources.prometheus, expr = "aws_rds_free_storage_space_average", legendFormat = local.database_legend }]
+      title = "Free storage space"
+      unit  = "bytes"
+      targets = [
+        merge(local.cloudwatch_query, { refId = "A", namespace = "AWS/RDS", metricName = "FreeStorageSpace", statistic = "Average", dimensions = local.database_dimensions, label = local.database_label }),
+      ]
     },
     {
       title = "Connections"

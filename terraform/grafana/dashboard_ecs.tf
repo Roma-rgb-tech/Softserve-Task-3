@@ -1,5 +1,5 @@
 locals {
-  ecs_services      = ["ollama", "open-webui", "keycloak", "prometheus", "grafana", "alloy"]
+  ecs_services      = ["ollama", "open-webui", "keycloak", "prometheus", "grafana"]
   ecs_all_services  = { ClusterName = "*", ServiceName = "*" }
   ecs_service_label = "$${PROP('Dim.ServiceName')}"
 
